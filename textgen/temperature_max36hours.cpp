@@ -1705,15 +1705,15 @@ Sentence handle_proximity_phrase(t36hparams& p,
   try
   {
     Sentence sentence;
-    char proximityNumberBuff[32];
+    const std::string proximityNumberBuff = std::to_string(theProximityNumber);
     char tempBuff[128];
 
-    sprintf(tempBuff,
-            "Minimum: %.02f;Mean: %.02f;Maximum: %.02f",
-            p.theMinimum,
-            p.theMean,
-            p.theMaximum);
-    sprintf(proximityNumberBuff, "%i", theProximityNumber);
+    snprintf(tempBuff,
+             sizeof(tempBuff),
+             "Minimum: %.02f;Mean: %.02f;Maximum: %.02f",
+             p.theMinimum,
+             p.theMean,
+             p.theMaximum);
 
     switch (proxim_id)
     {
