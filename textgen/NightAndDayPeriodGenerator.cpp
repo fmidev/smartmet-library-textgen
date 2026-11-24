@@ -93,9 +93,9 @@ NightAndDayPeriodGenerator::NightAndDayPeriodGenerator(WeatherPeriod theMainPeri
       itsNightStartHour(Settings::optional_hour(theVariable + "::night::starthour", itsDayEndHour)),
       itsNightEndHour(Settings::optional_hour(theVariable + "::night::endhour", itsDayStartHour)),
       itsNightMaxStartHour(
-          Settings::optional_hour(theVariable + "::night::maxstarthour", itsDayEndHour)),
+          Settings::optional_hour(theVariable + "::night::maxstarthour", itsNightStartHour)),
       itsNightMinEndHour(
-          Settings::optional_hour(theVariable + "::night::minendhour", itsDayStartHour))
+          Settings::optional_hour(theVariable + "::night::minendhour", itsNightEndHour))
 {
   init();
 }
@@ -115,8 +115,11 @@ void NightAndDayPeriodGenerator::init()
     const int days = countPeriods(
         itsMainPeriod, itsDayStartHour, itsDayEndHour, itsDayMaxStartHour, itsDayMinEndHour);
 
-    const int nights = countPeriods(
-        itsMainPeriod, itsDayEndHour, itsDayStartHour, itsNightMaxStartHour, itsNightMinEndHour);
+    const int nights = countPeriods(itsMainPeriod,
+                                    itsNightStartHour,
+                                    itsNightEndHour,
+                                    itsNightMaxStartHour,
+                                    itsNightMinEndHour);
 
     for (int d = 1; d <= days; d++)
     {

@@ -1,8 +1,10 @@
 #include "NightAndDayPeriodGenerator.h"
+#include <calculator/Settings.h>
 #include <calculator/TextGenPosixTime.h>
 #include <calculator/WeatherPeriod.h>
 #include <regression/tframe.h>
 #include <iostream>
+#include <string>
 
 using namespace std;
 
@@ -140,6 +142,56 @@ void period(void)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test NightAndDayPeriodGenerator with night hours which differ from the day hours
+ */
+// ----------------------------------------------------------------------
+
+void nighthours(void)
+{
+  using namespace TextGen;
+
+  Settings::set("nighthours::day::starthour", "6");
+  Settings::set("nighthours::day::endhour", "18");
+  Settings::set("nighthours::night::starthour", "22");
+
+  // From Monday 18:00 to Wednesday 06:00
+  {
+    WeatherPeriod period(TextGenPosixTime(2003, 6, 2, 18, 0), TextGenPosixTime(2003, 6, 4, 6, 0));
+
+    NightAndDayPeriodGenerator generator(period, "nighthours");
+
+    if (generator.size() != 3)
+      TEST_FAILED("Size should be 3, 22-06 + 06-18 + 22-06, not " +
+                  std::to_string(generator.size()));
+    if (generator.period(1) !=
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 22), TextGenPosixTime(2003, 6, 3, 6)))
+      TEST_FAILED("Failed to generate correct first 22-06 period");
+    if (generator.period(2) !=
+        WeatherPeriod(TextGenPosixTime(2003, 6, 3, 6), TextGenPosixTime(2003, 6, 3, 18)))
+      TEST_FAILED("Failed to generate correct second 06-18 period");
+    if (generator.period(3) !=
+        WeatherPeriod(TextGenPosixTime(2003, 6, 3, 22), TextGenPosixTime(2003, 6, 4, 6)))
+      TEST_FAILED("Failed to generate correct third 22-06 period");
+  }
+
+  // From Monday 06:00 to Tuesday 06:00
+  {
+    WeatherPeriod period(TextGenPosixTime(2003, 6, 2, 6, 0), TextGenPosixTime(2003, 6, 3, 6, 0));
+
+    NightAndDayPeriodGenerator generator(period, "nighthours");
+
+    if (generator.size() != 2)
+      TEST_FAILED("Size should be 2, 06-18 + 22-06, not " + std::to_string(generator.size()));
+    if (generator.period(2) !=
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 22), TextGenPosixTime(2003, 6, 3, 6)))
+      TEST_FAILED("Failed to generate correct 22-06 period after the day");
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -153,6 +205,7 @@ class tests : public tframe::tests
   {
     TEST(size);
     TEST(period);
+    TEST(nighthours);
   }
 
 };  // class tests
