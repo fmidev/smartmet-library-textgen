@@ -126,8 +126,13 @@ Paragraph FrostStory::day() const
     WeatherResult areafrost = forecaster.analyze(
         itsVar + "::fake::area::frost", itsSources, Frost, Mean, Maximum, itsArea, period);
 
-    WeatherResult areasevere = forecaster.analyze(
-        itsVar + "::fake::area::severe_frost", itsSources, Frost, Mean, Maximum, itsArea, period);
+    WeatherResult areasevere = forecaster.analyze(itsVar + "::fake::area::severe_frost",
+                                                  itsSources,
+                                                  SevereFrost,
+                                                  Mean,
+                                                  Maximum,
+                                                  itsArea,
+                                                  period);
 
     WeatherResultTools::checkMissingValue("frost_day", Frost, {areafrost, areasevere});
 

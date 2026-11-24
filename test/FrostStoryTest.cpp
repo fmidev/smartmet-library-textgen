@@ -9,9 +9,22 @@
 #include <calculator/AnalysisSources.h>
 #include <calculator/Settings.h>
 #include <calculator/TextGenPosixTime.h>
+#include <calculator/UserWeatherSource.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
+#include <newbase/NFmiFastQueryInfo.h>
+#include <newbase/NFmiGrid.h>
+#include <newbase/NFmiHPlaceDescriptor.h>
+#include <newbase/NFmiLatLonArea.h>
+#include <newbase/NFmiMetTime.h>
+#include <newbase/NFmiParamBag.h>
+#include <newbase/NFmiParamDescriptor.h>
+#include <newbase/NFmiQueryData.h>
+#include <newbase/NFmiQueryDataUtil.h>
 #include <newbase/NFmiSettings.h>
+#include <newbase/NFmiTimeBag.h>
+#include <newbase/NFmiTimeDescriptor.h>
+#include <newbase/NFmiVPlaceDescriptor.h>
 #include <regression/tframe.h>
 #include <cstring>
 #include <iostream>
@@ -486,6 +499,76 @@ void frost_day()
   require(story, "fi", fun, "");
   require(story, "sv", fun, "");
   require(story, "en", fun, "");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test FrostStory::day() with data instead of fake results
+ *
+ * The data has a frost probability of 40% and a severe frost probability of 0%
+ */
+// ----------------------------------------------------------------------
+
+void frost_day_data()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  // Hourly data for 1.6.2000 12:00 - 2.6.2000 12:00 UTC
+
+  NFmiParamBag pbag;
+  pbag.Add(NFmiDataIdent(NFmiParam(kFmiFrostProbability, "FrostProbability")));
+  pbag.Add(NFmiDataIdent(NFmiParam(kFmiSevereFrostProbability, "SevereFrostProbability")));
+  NFmiParamDescriptor pdesc(pbag);
+
+  NFmiMetTime t1(2000, 6, 1, 12, 0, 0, 1);
+  NFmiMetTime t2(2000, 6, 2, 12, 0, 0, 1);
+  NFmiTimeDescriptor tdesc(t1, NFmiTimeBag(t1, t2, 60));
+
+  NFmiLatLonArea latlonarea(NFmiPoint(20, 59), NFmiPoint(30, 61));
+  NFmiGrid grid(&latlonarea, 11, 3);
+  NFmiHPlaceDescriptor hdesc(grid);
+
+  NFmiQueryInfo info(pdesc, tdesc, hdesc, NFmiVPlaceDescriptor());
+  std::shared_ptr<NFmiQueryData> qd(NFmiQueryDataUtil::CreateEmptyData(info));
+
+  NFmiFastQueryInfo qi(qd.get());
+  for (qi.ResetParam(); qi.NextParam();)
+  {
+    const float value = (qi.Param().GetParamIdent() == kFmiFrostProbability ? 40 : 0);
+    for (qi.ResetLocation(); qi.NextLocation();)
+      for (qi.ResetTime(); qi.NextTime();)
+        qi.FloatValue(value);
+  }
+
+  std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
+  weathersource->insert("frostdata", qd);
+
+  AnalysisSources sources;
+  sources.setWeatherSource(weathersource);
+
+  Settings::set("textgen::frost_forecast", "frostdata");
+  Settings::set("textgen::severefrost_forecast", "frostdata");
+
+  WeatherArea area("25,60");
+  TextGenPosixTime time1(2000, 6, 1, 18);
+  TextGenPosixTime time2(2000, 6, 2, 6);
+  WeatherPeriod period(time1, time2);
+  FrostStory story(time1, sources, area, period, "daydata");
+
+  const string fun = "frost_day";
+
+  Settings::set("daydata::night::starthour", "18");
+  Settings::set("daydata::night::endhour", "6");
+
+  // No coast
+  Settings::set("daydata::fake::coast::value", "32700,0");
+
+  require(story, "fi", fun, "Hallan todennäköisyys on 40%.");
+  require(story, "sv", fun, "Sannolikheten för nattfrost är 40%.");
+  require(story, "en", fun, "Probability of frost is 40%.");
 
   TEST_PASSED();
 }
@@ -3397,6 +3480,7 @@ class tests : public tframe::tests
     TEST(frost_range);
     TEST(frost_twonights);
     TEST(frost_day);
+    TEST(frost_day_data);
   }
 
 };  // class tests
