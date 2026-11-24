@@ -12,6 +12,7 @@
 #include "Sentence.h"
 #include <calculator/Settings.h>
 #include <calculator/WeatherArea.h>
+#include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
 #include <ostream>
 #include <string>
@@ -73,6 +74,7 @@ Paragraph ForestStory::forestfirewarning_county() const
     }
     catch (...)
     {
+      Fmi::rethrow_if_cancelled();
       log << "Failed to read forest fire warning data from directory '" << datadir << "'\n"
           << "Returning an empty story\n";
     }

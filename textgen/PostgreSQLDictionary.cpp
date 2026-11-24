@@ -11,14 +11,13 @@
 // ----------------------------------------------------------------------
 
 #include "PostgreSQLDictionary.h"
+#include <boost/thread.hpp>
 #include <calculator/Settings.h>
 #include <macgyver/Exception.h>
 #include <macgyver/PostgreSQLConnection.h>
-#include <chrono>
 #include <exception>
 #include <map>
 #include <pqxx/pqxx>
-#include <thread>
 #include <utility>
 
 using namespace std;
@@ -69,7 +68,7 @@ void PostgreSQLDictionary::getDataFromDB(const std::string& theLanguage,
     {
       dbConnection.open(connectionOptions);
 
-      std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+      boost::this_thread::sleep_for(boost::chrono::milliseconds(1000));
     }
     catch (const std::exception& e)
     {
