@@ -53,8 +53,8 @@ string fog_type_periods(const vector<float>& theModerateFog, const vector<float>
     TextGenPosixTime t(starttime);
     t.ChangeByHours(i + 1);
     const WeatherPeriod hour(t, t);
-    moderate->push_back(std::make_shared<WeatherResultDataItem>(
-        hour, WeatherResult(theModerateFog[i], 0), AAMU));
+    moderate->push_back(
+        std::make_shared<WeatherResultDataItem>(hour, WeatherResult(theModerateFog[i], 0), AAMU));
     dense->push_back(
         std::make_shared<WeatherResultDataItem>(hour, WeatherResult(theDenseFog[i], 0), AAMU));
   }

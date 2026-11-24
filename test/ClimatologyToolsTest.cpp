@@ -59,7 +59,8 @@ void getClimatologyPeriod()
 
   // The leap day
   {
-    WeatherPeriod period(TextGenPosixTime(2012, 2, 29, 12, 0), TextGenPosixTime(2012, 2, 29, 18, 0));
+    WeatherPeriod period(TextGenPosixTime(2012, 2, 29, 12, 0),
+                         TextGenPosixTime(2012, 2, 29, 18, 0));
     WeatherPeriod result = getClimatologyPeriod(period, name, sources);
     if (result !=
         WeatherPeriod(TextGenPosixTime(2001, 2, 28, 12, 0), TextGenPosixTime(2001, 2, 28, 18, 0)))
@@ -82,7 +83,8 @@ void getClimatologyPeriod()
     WeatherPeriod result = getClimatologyPeriod(period, name, sources);
     if (result !=
         WeatherPeriod(TextGenPosixTime(2001, 2, 28, 18, 0), TextGenPosixTime(2001, 3, 1, 6, 0)))
-      TEST_FAILED("Failed to get 28.2.2001 18:00 - 1.3.2001 06:00 for the night after the leap day");
+      TEST_FAILED(
+          "Failed to get 28.2.2001 18:00 - 1.3.2001 06:00 for the night after the leap day");
   }
 
   TEST_PASSED();

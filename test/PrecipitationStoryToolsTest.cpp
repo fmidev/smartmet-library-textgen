@@ -3,11 +3,11 @@
 #include "PlainTextFormatter.h"
 #include "PrecipitationStoryTools.h"
 #include "Sentence.h"
+#include <boost/locale.hpp>
 #include <calculator/AnalysisSources.h>
 #include <calculator/Settings.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
-#include <boost/locale.hpp>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
 #include <iostream>
@@ -76,13 +76,11 @@ void places_phrase()
     TEST_FAILED("95% with default limits should return an empty phrase");
 
   Settings::set(var + "::fake::day1::places", "70,0");
-  if (places(sources, area, period, var) !=
-      "Monin paikoin.")
+  if (places(sources, area, period, var) != "Monin paikoin.")
     TEST_FAILED("70% with default limits should return 'monin paikoin'");
 
   Settings::set(var + "::fake::day1::places", "30,0");
-  if (places(sources, area, period, var) !=
-      "Paikoin.")
+  if (places(sources, area, period, var) != "Paikoin.")
     TEST_FAILED("30% with default limits should return 'paikoin'");
 
   // The documented settings ::places::many and ::places::some
@@ -95,8 +93,7 @@ void places_phrase()
     TEST_FAILED("70% with places::many=60 should return an empty phrase");
 
   Settings::set(var + "::fake::day1::places", "30,0");
-  if (places(sources, area, period, var) !=
-      "Monin paikoin.")
+  if (places(sources, area, period, var) != "Monin paikoin.")
     TEST_FAILED("30% with places::some=20 should return 'monin paikoin'");
 
   TEST_PASSED();

@@ -85,8 +85,7 @@ void roadcondition_overview()
   Settings::set("condition::evening::starthour", "18");
   Settings::set("condition::night::starthour", "22");
 
-  const char* conditions[] = {
-      "dry", "moist", "wet", "slush", "frost", "partly_icy", "icy", "snow"};
+  const char* conditions[] = {"dry", "moist", "wet", "slush", "frost", "partly_icy", "icy", "snow"};
 
   auto setperiod = [&conditions](int period, const string& condition)
   {
