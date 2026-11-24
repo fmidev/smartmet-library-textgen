@@ -353,6 +353,34 @@ void on_weekday_forenoon()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test WeekdayTools::until_weekday_forenoon()
+ */
+// ----------------------------------------------------------------------
+
+void until_weekday_forenoon()
+{
+  using namespace TextGen;
+
+  const TextGenPosixTime forecasttime(2003, 6, 1, 6, 0);
+
+  if (WeekdayTools::until_weekday_forenoon(TextGenPosixTime(2003, 6, 1, 10, 0), forecasttime) !=
+      "aamupaivaan asti")
+    TEST_FAILED("June 1 2003 10:00 should return 'aamupaivaan asti'");
+  if (WeekdayTools::until_weekday_forenoon(TextGenPosixTime(2003, 6, 2, 10, 0), forecasttime) !=
+      "huomisaamupaivaan asti")
+    TEST_FAILED("June 2 2003 10:00 should return 'huomisaamupaivaan asti'");
+  if (WeekdayTools::until_weekday_forenoon(TextGenPosixTime(2003, 6, 3, 10, 0), forecasttime) !=
+      "2-aamupaivaan asti")
+    TEST_FAILED("June 3 2003 10:00 should return '2-aamupaivaan asti'");
+  if (WeekdayTools::until_weekday_time(TextGenPosixTime(2003, 6, 3, 10, 0), forecasttime) !=
+      "2-aamupaivaan asti")
+    TEST_FAILED("until_weekday_time for June 3 2003 10:00 should return '2-aamupaivaan asti'");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test WeekdayTools::on_weekday_afternoon()
  */
 // ----------------------------------------------------------------------
@@ -436,6 +464,7 @@ class tests : public tframe::tests
     TEST(from_weekday_time);
     TEST(on_weekday_morning);
     TEST(on_weekday_forenoon);
+    TEST(until_weekday_forenoon);
     TEST(on_weekday_afternoon);
     TEST(on_weekday_evening);
   }

@@ -282,7 +282,7 @@ std::string until_weekday_forenoon(const TextGenPosixTime& theTime,
       return "aamupaivaan asti";
     if (TimeTools::isNextDay(theForecastTime, theTime))
       return "huomisaamupaivaan asti";
-    return until_weekday_morning(theTime);
+    return until_weekday_forenoon(theTime);
   }
   catch (...)
   {
