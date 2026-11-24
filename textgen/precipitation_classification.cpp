@@ -51,14 +51,15 @@ namespace
  */
 // ----------------------------------------------------------------------
 
-// Determine phrase id (1-4) from probability result and limits
+// Determine phrase id (1-4) from probability result and limits.
+// A negative limit has not been set, and the respective phrase is then never used.
 int classify_prob_phrase(double probValue, int limit1, int limit2)
 {
   if (probValue == kFloatMissing)
     return 1;
-  if (probValue >= limit2)
+  if (limit2 >= 0 && probValue >= limit2)
     return 3;
-  if (probValue >= limit1)
+  if (limit1 >= 0 && probValue >= limit1)
     return 2;
   return 4;
 }

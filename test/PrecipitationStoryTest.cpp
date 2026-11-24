@@ -370,6 +370,63 @@ void precipitation_classification()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test PrecipitationStory::classification() without the optional place limits
+ */
+// ----------------------------------------------------------------------
+
+void precipitation_classification_nolimits()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  WeatherArea area("25,60");
+  TextGenPosixTime time1(2000, 1, 1);
+  TextGenPosixTime time2(2000, 1, 2);
+  WeatherPeriod period(time1, time2);
+  PrecipitationStory story(time1, sources, area, period, "nolimits");
+
+  string result;
+
+  const string fun = "precipitation_classification";
+  Settings::set("nolimits::classes", "0...2,2...5,5...10,10...20");
+
+  // "more in some/many places" is never used when the limits have not been set
+
+  Settings::set("nolimits::fake::minimum", "0,0");
+  Settings::set("nolimits::fake::mean", "4,0");
+  Settings::set("nolimits::fake::maximum", "6,0");
+  Settings::set("nolimits::fake::percentage", "0,0");
+  REQUIRE(story, "fi", fun, "Sadesumma 2-5 millimetriä.");
+
+  Settings::set("nolimits::fake::percentage", "80,0");
+  REQUIRE(story, "fi", fun, "Sadesumma 2-5 millimetriä.");
+
+  // "over N in some/many places" is never used when the limits have not been set
+
+  Settings::set("nolimits::fake::minimum", "0,0");
+  Settings::set("nolimits::fake::mean", "15,0");
+  Settings::set("nolimits::fake::maximum", "25,0");
+  Settings::set("nolimits::fake::percentage", "80,0");
+  REQUIRE(story, "fi", fun, "Sadesumma 10-20 millimetriä.");
+
+  // Only the limit for some places has been set
+
+  Settings::set("nolimits::some_places", "30");
+  Settings::set("nolimits::fake::minimum", "0,0");
+  Settings::set("nolimits::fake::mean", "4,0");
+  Settings::set("nolimits::fake::maximum", "6,0");
+  Settings::set("nolimits::fake::percentage", "80,0");
+  REQUIRE(story, "fi", fun, "Sadesumma 2-5 millimetriä, paikoin enemmän.");
+
+  Settings::set("nolimits::fake::percentage", "10,0");
+  REQUIRE(story, "fi", fun, "Sadesumma 2-5 millimetriä.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test PrecipitationStory::pop_twodays
  */
 // ----------------------------------------------------------------------
@@ -891,6 +948,7 @@ class tests : public tframe::tests
     TEST(precipitation_total_day);
     TEST(precipitation_range);
     TEST(precipitation_classification);
+    TEST(precipitation_classification_nolimits);
     TEST(precipitation_sums);
     TEST(precipitation_daily_sums);
     TEST(pop_twodays);
