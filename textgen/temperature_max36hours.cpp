@@ -1547,16 +1547,23 @@ bool separate_day_and_night_winter(const t36hparams& p, forecast_area_id theFore
     const AreaDayResultIds& primary = (inland ? inland_day_ids : coast_day_ids);
     const unsigned short secondaryAreaMask = (inland ? COASTAL_AREA : INLAND_AREA);
 
-    bool separateDayAndNight = check_area_day_night_separation(
-        p, primary, INLAND_MIN_NIGHT, INLAND_MEAN_NIGHT, INLAND_MAX_NIGHT);
+    // The day of an area is compared with the night of the same area
+    bool separateDayAndNight =
+        (inland ? check_area_day_night_separation(
+                      p, primary, INLAND_MIN_NIGHT, INLAND_MEAN_NIGHT, INLAND_MAX_NIGHT)
+                : check_area_day_night_separation(
+                      p, primary, COAST_MIN_NIGHT, COAST_MEAN_NIGHT, COAST_MAX_NIGHT));
 
     // If not separate, check secondary area too
     if (!separateDayAndNight && (p.theForecastArea & secondaryAreaMask))
     {
       const AreaDayResultIds& secondary =
           (secondaryAreaMask == COASTAL_AREA ? coast_day_ids : inland_day_ids);
-      separateDayAndNight = check_area_day_night_separation(
-          p, secondary, COAST_MIN_NIGHT, COAST_MEAN_NIGHT, COAST_MAX_NIGHT);
+      separateDayAndNight =
+          (inland ? check_area_day_night_separation(
+                        p, secondary, COAST_MIN_NIGHT, COAST_MEAN_NIGHT, COAST_MAX_NIGHT)
+                  : check_area_day_night_separation(
+                        p, secondary, INLAND_MIN_NIGHT, INLAND_MEAN_NIGHT, INLAND_MAX_NIGHT));
     }
 
     return separateDayAndNight;
