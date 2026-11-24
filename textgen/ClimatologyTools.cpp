@@ -29,6 +29,22 @@ namespace TextGen
 {
 namespace ClimatologyTools
 {
+namespace
+{
+// ----------------------------------------------------------------------
+/*!
+ * \brief Move the time to the given year, the leap day becomes February 28th if necessary
+ */
+// ----------------------------------------------------------------------
+
+void set_climatology_year(TextGenPosixTime& theTime, int theYear)
+{
+  if (theTime.GetDay() > TextGenPosixTime::DaysInMonth(theTime.GetMonth(), theYear))
+    theTime.SetDay(TextGenPosixTime::DaysInMonth(theTime.GetMonth(), theYear));
+  theTime.SetYear(theYear);
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Returns a climatology period of the data
@@ -56,8 +72,16 @@ WeatherPeriod getClimatologyPeriod(const TextGen::WeatherPeriod& thePeriod,
     int year = qi.ValidTime().GetYear();
     TextGenPosixTime t1 = thePeriod.localStartTime();
     TextGenPosixTime t2 = thePeriod.localEndTime();
-    t1.SetYear(year);
-    t2.SetYear(year);
+    // The end time may be in the next year
+    const int endyear = year + (t2.GetYear() - t1.GetYear());
+    set_climatology_year(t1, year);
+    set_climatology_year(t2, endyear);
+    // Moving the leap day may have moved the end time to or before the start time
+    if (!t1.IsLessThan(t2))
+    {
+      t2 = t1;
+      t2.ChangeByHours(thePeriod.localEndTime().DifferenceInHours(thePeriod.localStartTime()));
+    }
     return {t1, t2};
   }
   catch (...)
