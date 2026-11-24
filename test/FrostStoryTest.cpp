@@ -3463,6 +3463,82 @@ void frost_onenight()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the date limits of FrostStory::onenight()
+ */
+// ----------------------------------------------------------------------
+
+void frost_onenight_dates()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  WeatherArea area("25,60");
+
+  const string fun = "frost_onenight";
+
+  Settings::set("dates::night::starthour", "21");
+  Settings::set("dates::night::endhour", "09");
+  Settings::set("dates::required_growing_season_percentage::default", "33.333");
+  Settings::set("dates::required_night_frost_percentage", "20.0");
+  Settings::set("dates::required_severe_frost_probability", "20.0");
+  Settings::set("dates::regression_test", "true");
+  Settings::set("dates::fake::area_percentage", "40.0");
+  Settings::set("dates::fake::precipitation", "0.0,0.0");
+
+  // The growing season has started, the probability of frost is 45% on the coast and 15% inland
+
+  Settings::set("dates::fake::growing_season_percentange::coastal", "100.0");
+  Settings::set("dates::fake::growing_season_percentange::inland", "100.0");
+  Settings::set("dates::fake::night_frost_percentage::coastal", "0,0");
+  Settings::set("dates::fake::night_frost_percentage::inland", "0,0");
+  Settings::set("dates::fake::frost_probability::coastal", "45.0,0");
+  Settings::set("dates::fake::frost_probability::inland", "15.0,0");
+  Settings::set("dates::fake::severe_frost_probability::coastal", "");
+  Settings::set("dates::fake::severe_frost_probability::inland", "");
+
+  // The period starts on June 3rd
+
+  TextGenPosixTime time1(2003, 6, 3, 12);
+  TextGenPosixTime time2(2003, 6, 4, 12);
+  WeatherPeriod period(time1, time2);
+  FrostStory story(time1, sources, area, period, "dates");
+
+  // No date limits
+  require(story, "fi", fun, "Paikoin hallaa.");
+
+  // Only the first date
+  Settings::set("dates::not_before_date", "0601");
+  require(story, "fi", fun, "Paikoin hallaa.");
+  Settings::set("dates::not_before_date", "0701");
+  require(story, "fi", fun, "");
+
+  // Only the last date
+  Settings::set("dates::not_before_date", "0");
+  Settings::set("dates::not_after_date", "0630");
+  require(story, "fi", fun, "Paikoin hallaa.");
+  Settings::set("dates::not_after_date", "0601");
+  require(story, "fi", fun, "");
+
+  // Both dates
+  Settings::set("dates::not_before_date", "0601");
+  Settings::set("dates::not_after_date", "0630");
+  require(story, "fi", fun, "Paikoin hallaa.");
+  Settings::set("dates::not_before_date", "0610");
+  require(story, "fi", fun, "");
+
+  // Both dates, the accepted dates are from October 1st to June 30th or to May 31st
+  Settings::set("dates::not_before_date", "1001");
+  Settings::set("dates::not_after_date", "0630");
+  require(story, "fi", fun, "Paikoin hallaa.");
+  Settings::set("dates::not_after_date", "0531");
+  require(story, "fi", fun, "");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -3475,6 +3551,7 @@ class tests : public tframe::tests
   void test(void)
   {
     TEST(frost_onenight);
+    TEST(frost_onenight_dates);
     TEST(frost_mean);
     TEST(frost_maximum);
     TEST(frost_range);

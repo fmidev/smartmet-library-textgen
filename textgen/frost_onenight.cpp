@@ -518,7 +518,8 @@ bool growing_season_going_on(const WeatherArea& theArea,
 
   bool acceptedDate(false);
 
-  if (notBeforeDate > notAfterDate)
+  // The accepted dates continue over the New Year only if both limits have been set
+  if (notAfterDate != 0 && notBeforeDate > notAfterDate)
   {
     acceptedDate = ((notBeforeDate == 0) || periodStartDate >= notBeforeDate) ||
                    ((notAfterDate == 0) || periodStartDate <= notAfterDate);
