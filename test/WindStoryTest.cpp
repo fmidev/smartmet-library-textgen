@@ -829,6 +829,83 @@ void wind_anomaly_named_day()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the wind chill sentences of WindStory::anomaly()
+ */
+// ----------------------------------------------------------------------
+
+void wind_anomaly_windchill()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  const WeatherArea area("25,60");
+
+  const string fun = "wind_anomaly";
+
+  // A winter day
+  const TextGenPosixTime time1(2009, 1, 15, 6, 0);
+  const TextGenPosixTime time2(2009, 1, 15, 18, 0);
+  const WeatherPeriod period(time1, time2);
+  WindStory story(time1, sources, area, period, "wa");
+
+  string result;
+
+  Settings::set("wa::day::starthour", "6");
+  Settings::set("wa::day::endhour", "18");
+
+  // An inland area with weak wind and a temperature of -25 degrees
+
+  Settings::set("wa::fake::area_percentage", "0.0");
+
+  for (const string part : {"morning", "afternoon"})
+    for (const string stat : {"min", "max", "mean"})
+    {
+      Settings::set("wa::fake::temperature::" + part + "::area::" + stat, "-25,0");
+      Settings::set("wa::fake::temperature::" + part + "::inland::" + stat, "-25,0");
+      Settings::set("wa::fake::temperature::" + part + "::coast::" + stat, "32700,0");
+      Settings::set("wa::fake::windspeed::" + part + "::inland::" + stat, "3,0");
+      Settings::set("wa::fake::windspeed::" + part + "::coast::" + stat, "32700,0");
+      Settings::set("wa::fake::windchill::" + part + "::coast::" + stat, "32700,0");
+    }
+
+  auto windchill = [](const string& part, const string& value)
+  {
+    for (const string stat : {"min", "max", "mean"})
+      Settings::set("wa::fake::windchill::" + part + "::inland::" + stat, value);
+  };
+
+  // No wind chill
+  windchill("morning", "-26,0");
+  windchill("afternoon", "-26,0");
+  REQUIRE(story, "fi", fun, "");
+
+  // Wind chill all day
+  windchill("morning", "-34,0");
+  windchill("afternoon", "-34,0");
+  REQUIRE(story, "fi", fun, "Pakkanen on purevaa.");
+
+  // Extreme wind chill in the morning
+  windchill("morning", "-40,0");
+  windchill("afternoon", "-30,0");
+  REQUIRE(story, "fi", fun, "Aamupäivällä pakkanen on erittäin purevaa.");
+
+  // Extreme wind chill in the afternoon
+  windchill("morning", "-30,0");
+  windchill("afternoon", "-40,0");
+  REQUIRE(story, "fi", fun, "Iltapäivällä pakkanen on erittäin purevaa.");
+
+  // Extreme wind chill all day
+  windchill("morning", "-40,0");
+  windchill("afternoon", "-38,0");
+  REQUIRE(story, "fi", fun, "Pakkanen on erittäin purevaa.");
+  REQUIRE(story, "sv", fun, "Kölden är mycket bitande.");
+  REQUIRE(story, "en", fun, "The frost is very biting.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test the mean speed of WindStory::daily_ranges() for three similar days
  */
 // ----------------------------------------------------------------------
@@ -973,6 +1050,7 @@ class tests : public tframe::tests
     TEST(wind_daily_ranges);
     TEST(wind_anomaly_named_day);
     TEST(wind_daily_ranges_mean);
+    TEST(wind_anomaly_windchill);
     TEST(wind_simple_overview);
     TEST(wind_overview);
     TEST(wind_range);

@@ -2103,9 +2103,9 @@ void emit_windchill_extreme_sentences(Sentence& sentence,
 {
   try
   {
-    if (wcMorning && wcAfternoon)
+    if (extremeMorning && extremeAfternoon)
       sentence << PAKKANEN_ON_ERITTAIN_PUREVAA_PHRASE;
-    if (extremeMorning && !extremeAfternoon)
+    else if (extremeMorning && !extremeAfternoon)
       emit_windchill_partial_sentence(sentence, true, ctx.areaMorning, dayNumber, aamupaivalla);
     else if (!extremeMorning && extremeAfternoon)
       emit_windchill_partial_sentence(sentence, true, ctx.areaAfternoon, dayNumber, iltapaivalla);
