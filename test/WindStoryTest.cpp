@@ -829,6 +829,67 @@ void wind_anomaly_named_day()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the mean speed of WindStory::daily_ranges() for three similar days
+ */
+// ----------------------------------------------------------------------
+
+void wind_daily_ranges_mean()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  const WeatherArea area("25,60");
+
+  const string fun = "wind_daily_ranges";
+
+  const TextGenPosixTime time1(2003, 6, 1, 0, 0);
+  const TextGenPosixTime time4(2003, 6, 4, 0, 0);
+
+  const WeatherPeriod period(time1, time4);
+  WindStory story(time1, sources, area, period, "m");
+
+  string result;
+
+  Settings::set("m::day::starthour", "6");
+  Settings::set("m::day::endhour", "18");
+  Settings::set("m::today::phrases", "none,today,tomorrow,weekday");
+  Settings::set("m::next_day::phrases", "tomorrow,following_day,weekday");
+  Settings::set("m::days::phrases", "none,today,tomorrow,followingday,weekday");
+
+  // The range 0-9 is narrower than 10, hence the mean speed is reported instead
+  Settings::set("m::mininterval", "10");
+
+  // W1==W2==W3
+
+  for (const string day : {"day1", "day2", "day3"})
+  {
+    Settings::set("m::fake::" + day + "::speed::minimum", "0,0");
+    Settings::set("m::fake::" + day + "::speed::mean", "1,0");
+    Settings::set("m::fake::" + day + "::speed::maximum", "9,0");
+    Settings::set("m::fake::" + day + "::direction::mean", "0,0");
+  }
+
+  // D1==D2==D3
+  Settings::set("m::fake::days1-2::direction::mean", "0,0");
+  Settings::set("m::fake::days2-3::direction::mean", "0,0");
+  Settings::set("m::fake::days1-3::direction::mean", "0,0");
+  //
+  REQUIRE(story, "fi", fun, "Pohjoistuulta noin 1 m/s.");
+
+  // D1<>D2==D3
+  Settings::set("m::fake::day2::direction::mean", "90,0");
+  Settings::set("m::fake::day3::direction::mean", "90,0");
+  Settings::set("m::fake::days1-2::direction::mean", "45,50");
+  Settings::set("m::fake::days2-3::direction::mean", "90,0");
+  Settings::set("m::fake::days1-3::direction::mean", "60,90");
+  //
+  REQUIRE(story, "fi", fun, "Pohjoistuulta noin 1 m/s, maanantaista alkaen itätuulta.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief WindStory::range
  */
 // ----------------------------------------------------------------------
@@ -911,6 +972,7 @@ class tests : public tframe::tests
   {
     TEST(wind_daily_ranges);
     TEST(wind_anomaly_named_day);
+    TEST(wind_daily_ranges_mean);
     TEST(wind_simple_overview);
     TEST(wind_overview);
     TEST(wind_range);

@@ -199,7 +199,7 @@ void append_3days_day1(Sentence& sentence,
     sentence << PeriodPhraseFactory::create("days", var, forecastTime, days123)
              << directed_speed_sentence(min(d.minspeeds[0], d.minspeeds[1], d.minspeeds[2]),
                                         max(d.maxspeeds[0], d.maxspeeds[1], d.maxspeeds[2]),
-                                        mean(d.meanspeeds[0], d.meanspeeds[1], d.maxspeeds[2]),
+                                        mean(d.meanspeeds[0], d.meanspeeds[1], d.meanspeeds[2]),
                                         dirCommon,
                                         var);
 }
@@ -302,7 +302,7 @@ Sentence daily_ranges_3days_acc23(const DailyWindData& d,
   else
     sentence << directed_speed_sentence(min(d.minspeeds[0], d.minspeeds[1], d.minspeeds[2]),
                                         max(d.maxspeeds[0], d.maxspeeds[1], d.maxspeeds[2]),
-                                        mean(d.meanspeeds[0], d.meanspeeds[1], d.maxspeeds[2]),
+                                        mean(d.meanspeeds[0], d.meanspeeds[1], d.meanspeeds[2]),
                                         d.directions[0],
                                         var);
 
