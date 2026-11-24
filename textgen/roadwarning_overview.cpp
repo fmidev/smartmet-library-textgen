@@ -24,6 +24,7 @@
 #include <calculator/WeatherResult.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
+#include <newbase/NFmiGlobals.h>
 #include <functional>
 #include <map>
 #include <sstream>
@@ -1444,6 +1445,20 @@ Paragraph RoadStory::warning_overview() const
       const WarningPercentages result =
           calculate_percentages(period, i, itsSources, itsArea, itsVar);
 
+      // The data may end before the analysis period does, the rest cannot then be reported
+
+      bool missing = false;
+      for (int j = min_warning; j <= max_warning; j++)
+        if (result[j] == kFloatMissing)
+          missing = true;
+
+      if (missing)
+      {
+        log << period.localStartTime() << " ... " << period.localEndTime()
+            << ": data is missing, the period and the ones after it are not reported\n";
+        break;
+      }
+
       const Sentence sentence = warning_sentence(result, itsVar);
       const string realization = formatter.format(sentence);
 
@@ -1456,6 +1471,15 @@ Paragraph RoadStory::warning_overview() const
 
       for (int j = min_warning; j <= max_warning; j++)
         log << '\t' << warning_name(RoadWarningType(j)) << '\t' << result[j] << " %\n";
+    }
+
+    if (periods.empty())
+    {
+      Sentence s;
+      s << "tieto puuttuu";
+      paragraph << s;
+      log << paragraph;
+      return paragraph;
     }
 
     // Algorithm:
