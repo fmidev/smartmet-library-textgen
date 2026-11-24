@@ -282,6 +282,12 @@ void FogForecast::findOutFogTypePeriods(const fog_period_vector& theFogPeriods,
     fog_type_id previousFogType = get_fog_type(theFogPeriods.at(0).second.theModerateFogExtent,
                                                theFogPeriods.at(0).second.theDenseFogExtent,
                                                !theVisibityForecastAtSea);
+
+    // The fog is the same all the time
+    if (theFogPeriods.size() == 1 && previousFogType != NO_FOG)
+      theFogTypePeriods.push_back(get_fog_type_wp(
+          fogPeriodStartTime, theFogPeriods.at(0).first.localEndTime(), previousFogType));
+
     for (unsigned int i = 1; i < theFogPeriods.size(); i++)
     {
       fog_type_id currentFogType = get_fog_type(theFogPeriods.at(i).second.theModerateFogExtent,
