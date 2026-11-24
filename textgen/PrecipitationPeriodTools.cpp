@@ -328,6 +328,43 @@ RainPeriods findRainPeriods(const RainTimes& theTimes, const std::string& theVar
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test whether the period is completely within a single night
+ *
+ * \param thePeriod The period to test
+ * \param theStartHour The start hour of the night
+ * \param theEndHour The end hour of the night
+ * \return True if the period is within the night
+ */
+// ----------------------------------------------------------------------
+
+namespace
+{
+bool is_within_night(const WeatherPeriod& thePeriod, int theStartHour, int theEndHour)
+{
+  // The night may have started on the previous day or on the same day
+
+  TextGenPosixTime start(thePeriod.localStartTime());
+  start.ChangeByDays(-1);
+  start.SetHour(theStartHour);
+  start.SetMin(0);
+  start.SetSec(0);
+
+  for (int i = 0; i < 2; i++, start.ChangeByDays(1))
+  {
+    TextGenPosixTime end(start);
+    if (theEndHour <= theStartHour)
+      end.ChangeByDays(1);
+    end.SetHour(theEndHour);
+
+    if (!thePeriod.localStartTime().IsLessThan(start) && !end.IsLessThan(thePeriod.localEndTime()))
+      return true;
+  }
+  return false;
+}
+}  // namespace
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Merge nightly rain periods
  *
  * The function merges rain periods which are separated by
@@ -388,8 +425,7 @@ RainPeriods mergeNightlyRainPeriods(const RainPeriods& thePeriods, const std::st
     {
       WeatherPeriod norain(lastperiod.localEndTime(), it->localStartTime());
       const int length = WeatherPeriodTools::hours(norain);
-      if (length <= maximum_interval &&
-          WeatherPeriodTools::countPeriods(norain, starthour, endhour) == 1)
+      if (length <= maximum_interval && is_within_night(norain, starthour, endhour))
       {
         lastperiod = WeatherPeriod(lastperiod.localStartTime(), it->localEndTime());
       }

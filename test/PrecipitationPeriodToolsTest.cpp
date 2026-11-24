@@ -281,7 +281,82 @@ void inclusivePeriods()
 
 void mergeNightlyRainPeriods()
 {
-  TEST_NOT_IMPLEMENTED();
+  using namespace TextGen;
+  using namespace TextGen::PrecipitationPeriodTools;
+
+  // Night is 21-09 by default
+  Settings::set("nightly::rainyperiod::night::maximum_interval", "5");
+
+  // A 3 hour gap within the night is merged
+  {
+    RainPeriods periods;
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 20, 0), TextGenPosixTime(2003, 6, 2, 22, 0)));
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 3, 1, 0), TextGenPosixTime(2003, 6, 3, 3, 0)));
+
+    RainPeriods merged = PrecipitationPeriodTools::mergeNightlyRainPeriods(periods, "nightly");
+    if (merged.size() != 1)
+      TEST_FAILED("A 3 hour nightly gap should be merged, got " + std::to_string(merged.size()) +
+                  " periods");
+    if (merged.front() !=
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 20, 0), TextGenPosixTime(2003, 6, 3, 3, 0)))
+      TEST_FAILED("The merged period should be 2.6. 20:00 - 3.6. 03:00");
+
+    // The default maximum interval of 1 hour does not merge it
+    if (PrecipitationPeriodTools::mergeNightlyRainPeriods(periods, "nightlydefault").size() != 2)
+      TEST_FAILED("A 3 hour nightly gap should not be merged with the default settings");
+  }
+
+  // A 3 hour gap after midnight is merged
+  {
+    RainPeriods periods;
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 3, 0, 0), TextGenPosixTime(2003, 6, 3, 2, 0)));
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 3, 5, 0), TextGenPosixTime(2003, 6, 3, 7, 0)));
+
+    if (PrecipitationPeriodTools::mergeNightlyRainPeriods(periods, "nightly").size() != 1)
+      TEST_FAILED("A 3 hour gap after midnight should be merged");
+  }
+
+  // A 3 hour gap during the day is not merged
+  {
+    RainPeriods periods;
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 10, 0), TextGenPosixTime(2003, 6, 2, 12, 0)));
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 15, 0), TextGenPosixTime(2003, 6, 2, 17, 0)));
+
+    if (PrecipitationPeriodTools::mergeNightlyRainPeriods(periods, "nightly").size() != 2)
+      TEST_FAILED("A 3 hour gap during the day should not be merged");
+  }
+
+  // A 3 hour gap which starts before the night is not merged
+  {
+    RainPeriods periods;
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 18, 0), TextGenPosixTime(2003, 6, 2, 20, 0)));
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 23, 0), TextGenPosixTime(2003, 6, 3, 1, 0)));
+
+    if (PrecipitationPeriodTools::mergeNightlyRainPeriods(periods, "nightly").size() != 2)
+      TEST_FAILED("A 3 hour gap which starts before the night should not be merged");
+  }
+
+  // A 6 hour gap within the night is too long
+  {
+    RainPeriods periods;
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 2, 20, 0), TextGenPosixTime(2003, 6, 2, 22, 0)));
+    periods.push_back(
+        WeatherPeriod(TextGenPosixTime(2003, 6, 3, 4, 0), TextGenPosixTime(2003, 6, 3, 6, 0)));
+
+    if (PrecipitationPeriodTools::mergeNightlyRainPeriods(periods, "nightly").size() != 2)
+      TEST_FAILED("A 6 hour nightly gap should not be merged when the maximum is 5 hours");
+  }
+
+  TEST_PASSED();
 }
 //! The actual test driver
 class tests : public tframe::tests
