@@ -1,15 +1,25 @@
+#include "CoastMaskSource.h"
 #include "Dictionary.h"
 #include "DictionaryFactory.h"
+#include "EasternMaskSource.h"
+#include "InlandMaskSource.h"
+#include "LandMaskSource.h"
+#include "NorthernMaskSource.h"
 #include "Paragraph.h"
 #include "PlainTextFormatter.h"
+#include "SouthernMaskSource.h"
 #include "Story.h"
 #include "WeatherStory.h"
+#include "WesternMaskSource.h"
 #include <boost/locale.hpp>
 #include <calculator/AnalysisSources.h>
+#include <calculator/RegularMaskSource.h>
 #include <calculator/Settings.h>
 #include <calculator/TextGenPosixTime.h>
+#include <calculator/UserWeatherSource.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
+#include <newbase/NFmiQueryData.h>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
 #include <iostream>
@@ -283,6 +293,85 @@ void thunderprobability_simplified()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the titles of WeatherStory::forecast() for an area split in two
+ */
+// ----------------------------------------------------------------------
+
+void weather_forecast_split()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
+  weathersource->insert("data", std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd"));
+  sources.setWeatherSource(weathersource);
+  sources.setMaskSource(std::make_shared<RegularMaskSource>());
+
+  const WeatherArea coast("data/rannikko.svg:10", "coast");
+  const WeatherArea uusimaa("data/uusimaa.svg:10", "uusimaa");
+
+  sources.setLandMaskSource(std::make_shared<LandMaskSource>(uusimaa));
+  sources.setCoastMaskSource(std::make_shared<CoastMaskSource>(coast));
+  sources.setInlandMaskSource(std::make_shared<InlandMaskSource>(coast));
+  sources.setWesternMaskSource(std::make_shared<WesternMaskSource>(uusimaa));
+  sources.setEasternMaskSource(std::make_shared<EasternMaskSource>(uusimaa));
+  sources.setSouthernMaskSource(std::make_shared<SouthernMaskSource>(uusimaa));
+  sources.setNorthernMaskSource(std::make_shared<NorthernMaskSource>(uusimaa));
+
+  Settings::set("textgen::default_forecast", "data");
+
+  Settings::set("split::day::starthour", "6");
+  Settings::set("split::day::endhour", "18");
+  Settings::set("split::night::starthour", "18");
+  Settings::set("split::night::endhour", "6");
+
+  const TextGenPosixTime time1(2003, 8, 15, 6, 0);
+  const TextGenPosixTime time2(2003, 8, 16, 6, 0);
+  const WeatherPeriod period(time1, time2);
+
+  const string fun = "weather_forecast";
+
+  // No splitting
+  {
+    const WeatherArea area("data/uusimaa.svg:10", "uusimaa");
+    WeatherStory story(time1, sources, area, period, "split");
+    require(story, "fi", fun, "Sadekuuroja, ukkosta.");
+  }
+
+  // Any temperature difference splits the area
+
+  Settings::set("split::areas_to_split", "uusimaa");
+  Settings::set("textgen::split_the_area::uusimaa::criterion", "temperature_difference:0");
+
+  // Western and eastern parts
+  {
+    Settings::set("textgen::split_the_area::uusimaa::method", "vertical");
+    const WeatherArea area("data/uusimaa.svg:10", "uusimaa");
+    WeatherStory story(time1, sources, area, period, "split");
+    require(story,
+            "fi",
+            fun,
+            "Alueen länsiosassa:. Sadekuuroja, ukkosta. Alueen itäosassa:. Sadekuuroja, ukkosta.");
+  }
+
+  // Southern and northern parts
+  {
+    Settings::set("textgen::split_the_area::uusimaa::method", "horizontal");
+    const WeatherArea area("data/uusimaa.svg:10", "uusimaa");
+    WeatherStory story(time1, sources, area, period, "split");
+    require(
+        story,
+        "fi",
+        fun,
+        "Alueen eteläosassa:. Sadekuuroja, ukkosta. Alueen pohjoisosassa:. Sadekuuroja, ukkosta.");
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -297,6 +386,7 @@ class tests : public tframe::tests
     TEST(short_overview);
     TEST(thunderprobability);
     TEST(thunderprobability_simplified);
+    TEST(weather_forecast_split);
   }
 
 };  // class tests

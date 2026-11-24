@@ -1599,8 +1599,12 @@ Paragraph WeatherStory::forecast() const
 
       Sentence onAreaOneSentence;
       Sentence onAreaTwoSentence;
-      onAreaOneSentence << ALUEEN_ETELAOSASSA_PHRASE << Delimiter(":");
-      onAreaTwoSentence << ALUEEN_POHJOISOSASSA_PHRASE << Delimiter(":");
+      onAreaOneSentence << (splitMethod == HORIZONTAL ? ALUEEN_ETELAOSASSA_PHRASE
+                                                      : ALUEEN_LANSIOSASSA_PHRASE)
+                        << Delimiter(":");
+      onAreaTwoSentence << (splitMethod == HORIZONTAL ? ALUEEN_POHJOISOSASSA_PHRASE
+                                                      : ALUEEN_ITAOSASSA_PHRASE)
+                        << Delimiter(":");
 
       paragraphAreaOne << onAreaOneSentence;
       paragraphAreaTwo << onAreaTwoSentence;
