@@ -49,14 +49,17 @@ void failed_init(void)
     std::shared_ptr<Dictionary> dict(DictionaryFactory::create(type));
     dict->init("fi");
 
+    bool thrown = false;
     try
     {
       dict->init("xx");
-      TEST_FAILED(type + ": init(xx) should have thrown");
     }
     catch (...)
     {
+      thrown = true;
     }
+    if (!thrown)
+      TEST_FAILED(type + ": init(xx) should have thrown");
 
     if (dict->language() != "fi")
       TEST_FAILED(type + ": language should be fi after a failed init(xx), not " +
@@ -66,14 +69,17 @@ void failed_init(void)
       TEST_FAILED(type + ": tanaan should be found after a failed init(xx)");
 
     // The failure must not be remembered as the active language
+    thrown = false;
     try
     {
       dict->init("xx");
-      TEST_FAILED(type + ": the second init(xx) should have thrown");
     }
     catch (...)
     {
+      thrown = true;
     }
+    if (!thrown)
+      TEST_FAILED(type + ": the second init(xx) should have thrown");
   }
 
   // The database dictionaries cannot be initialized without the connection settings.
@@ -84,15 +90,18 @@ void failed_init(void)
 
     for (int i = 1; i <= 2; i++)
     {
+      bool thrown = false;
       try
       {
         dict->init("fi");
-        TEST_FAILED(type + ": init(fi) number " + to_string(i) +
-                    " should have thrown without the database settings");
       }
       catch (...)
       {
+        thrown = true;
       }
+      if (!thrown)
+        TEST_FAILED(type + ": init(fi) number " + to_string(i) +
+                    " should have thrown without the database settings");
 
       if (!dict->language().empty())
         TEST_FAILED(type + ": language should be empty after a failed init(fi), not " +
