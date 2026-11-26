@@ -119,8 +119,8 @@ void afternoon_temperature(const std::string& theVar,
     std::string season(is_winter ? "::winter" : "::summer");
 
     // in wintertime convert the default value to localtime
-    int default_starthour = (is_winter ? 12 - timezone : 13);
-    int default_endhour = (is_winter ? 12 - timezone : 17);
+    int default_starthour = (is_winter ? 12 + timezone : 13);
+    int default_endhour = (is_winter ? 12 + timezone : 17);
 
     int afternoon_starthour =
         optional_hour(thePlainVar + season + "::day_temperature::starthour", default_starthour);
