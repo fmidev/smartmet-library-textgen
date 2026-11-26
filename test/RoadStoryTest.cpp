@@ -208,6 +208,92 @@ void roadwarning_overview()
 }
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test a warning in some places which is more important than the one in many places
+ */
+// ----------------------------------------------------------------------
+
+void roadwarning_secondary()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  WeatherArea area("25,60");
+
+  // Monday morning and day
+  TextGenPosixTime time1(2003, 6, 2, 6, 0);
+  TextGenPosixTime time2(2003, 6, 2, 18, 0);
+  WeatherPeriod period(time1, time2);
+  RoadStory story(time1, sources, area, period, "warning2");
+  RoadStory shortstory(time1, sources, area, period, "warning3");
+
+  string result;
+
+  Settings::set("warning2::morning::starthour", "6");
+  Settings::set("warning2::day::starthour", "10");
+  Settings::set("warning2::evening::starthour", "18");
+  Settings::set("warning2::night::starthour", "22");
+
+  Settings::set("warning3::starthour", "6");
+  Settings::set("warning3::endhour", "18");
+
+  const char* warnings[] = {"normal",
+                            "frosty",
+                            "icing",
+                            "snowy",
+                            "frostslippery",
+                            "windwarning",
+                            "whirling",
+                            "heavy_snowfall",
+                            "fastworsening",
+                            "sleet_to_icy",
+                            "rain_to_icy",
+                            "icyrain"};
+
+  // The primary warning in 60% of the area, the secondary one in 20%
+  auto setwarnings = [&warnings](const string& primary, const string& secondary)
+  {
+    for (int period = 1; period <= 2; period++)
+      for (const string name : warnings)
+      {
+        string value = "0,0";
+        if (name == primary)
+          value = "60,0";
+        else if (name == secondary || name == "normal")
+          value = "20,0";
+        for (const string var : {"warning2", "warning3"})
+          Settings::set(
+              var + "::fake::period" + std::to_string(period) + "::" + name + "::percentage",
+              value);
+      }
+  };
+
+  // The less important secondary warnings were always right
+
+  setwarnings("frostslippery", "icing");
+  REQUIRE(story,
+          "fi",
+          "roadwarning_overview",
+          "Aamusta alkaen pakkasliukkaus vaikeuttaa liikennettä monin paikoin, paikoin märkä "
+          "tienpinta muuttuu jäiseksi tai osittain jäiseksi.");
+
+  // Freezing rain in some places must not be reported as snowfall
+
+  setwarnings("frostslippery", "icyrain");
+  REQUIRE(story,
+          "fi",
+          "roadwarning_overview",
+          "Aamusta alkaen pakkasliukkaus vaikeuttaa liikennettä monin paikoin, paikoin "
+          "alijäähtynyt sade vaikeuttaa liikennettä.");
+  REQUIRE(shortstory,
+          "fi",
+          "roadwarning_shortview",
+          "Pakkasliukkaus vaikeuttaa liikennettä monin paikoin, paikoin "
+          "alijäähtynyt sade vaikeuttaa liikennettä.");
+
+  TEST_PASSED();
+}
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -222,6 +308,7 @@ class tests : public tframe::tests
     TEST(roadtemperature_daynightranges);
     TEST(roadcondition_overview);
     TEST(roadwarning_overview);
+    TEST(roadwarning_secondary);
   }
 
 };  // class tests

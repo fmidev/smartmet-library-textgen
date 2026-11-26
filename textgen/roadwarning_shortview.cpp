@@ -387,6 +387,19 @@ Sentence second_places_sentence(RoadWarningType thePrimaryType, RoadWarningType 
   {
     Sentence sentence;
 
+    // The tables below know the secondary warnings which are less important than the primary
+    // one. A more important one is reported as itself with the phrases of the first table.
+
+    if (warning_importance(theSecondaryType) > warning_importance(thePrimaryType))
+    {
+      if (theSecondaryType != ICYRAIN)
+        return second_places_sentence(ICYRAIN, theSecondaryType);
+      sentence << "paikoin"
+               << "alijaahtynyt sade"
+               << "vaikeuttaa liikennetta";
+      return sentence;
+    }
+
     switch (thePrimaryType)
     {
       case ICYRAIN:
