@@ -1765,7 +1765,7 @@ void get_min_max(const weather_result_data_item_vector& theTimeSeries, float& th
     {
       if (theTimeSeries[i]->theResult.value() == kFloatMissing)
         continue;
-      if (i == 0)
+      if (theMin == kFloatMissing)  // first non-missing value
       {
         theMin = theTimeSeries[i]->theResult.value();
         theMax = theTimeSeries[i]->theResult.value();

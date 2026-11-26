@@ -220,6 +220,34 @@ void missingcloudiness()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test get_min_max with missing values
+ */
+// ----------------------------------------------------------------------
+
+void minmax()
+{
+  using namespace TextGen;
+
+  weather_result_data_item_vector data;
+  TextGenPosixTime t(2003, 6, 2, 6, 0);
+  for (float value : {kFloatMissing, 40.0F, 20.0F, 60.0F, kFloatMissing})
+  {
+    t.ChangeByHours(1);
+    data.push_back(std::make_shared<WeatherResultDataItem>(
+        WeatherPeriod(t, t), WeatherResult(value, 0), AAMU));
+  }
+
+  float min = 0;
+  float max = 0;
+  get_min_max(data, min, max);
+  if (min != 20 || max != 60)
+    TEST_FAILED("Expected 20...60, got " + std::to_string(min) + "..." + std::to_string(max));
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -234,6 +262,7 @@ class tests : public tframe::tests
     TEST(cloudinesssentence);
     TEST(shortperiod);
     TEST(missingcloudiness);
+    TEST(minmax);
   }
 
 };  // class tests
