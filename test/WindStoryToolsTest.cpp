@@ -1,5 +1,6 @@
 #include "Dictionary.h"
 #include "DictionaryFactory.h"
+#include "WindStoryTools.h"
 #include <boost/locale.hpp>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
@@ -67,6 +68,31 @@ void directed_speed_sentence()
 }
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test WindStoryTools::wind_speed_interval
+ */
+// ----------------------------------------------------------------------
+
+void wind_speed_interval()
+{
+  using namespace TextGen::WindStoryTools;
+
+  // The interval covers all the intervals: smallest minimum, largest maximum
+  wind_speed_vector speeds{{2, 5}, {3, 9}};
+  auto result = TextGen::WindStoryTools::wind_speed_interval(speeds);
+  if (result.first != 2 || result.second != 9)
+    TEST_FAILED("interval of (2,5) and (3,9) should be (2,9), got (" +
+                std::to_string(result.first) + "," + std::to_string(result.second) + ")");
+
+  speeds = {{4, 12}, {3, 9}, {5, 10}};
+  result = TextGen::WindStoryTools::wind_speed_interval(speeds);
+  if (result.first != 3 || result.second != 12)
+    TEST_FAILED("interval of (4,12), (3,9) and (5,10) should be (3,12), got (" +
+                std::to_string(result.first) + "," + std::to_string(result.second) + ")");
+
+  TEST_PASSED();
+}
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -83,6 +109,7 @@ class tests : public tframe::tests
     TEST(direction_sentence);
     TEST(speed_range_sentence);
     TEST(directed_speed_sentence);
+    TEST(wind_speed_interval);
   }
 
 };  // class tests

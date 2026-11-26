@@ -617,7 +617,7 @@ pair<int, int> wind_speed_interval(const wind_speed_vector& theWindSpeedVector)
     else
     {
       min_value = std::min(theWindSpeedVector[i].first, min_value);
-      max_value = std::min(theWindSpeedVector[i].second, max_value);
+      max_value = std::max(theWindSpeedVector[i].second, max_value);
     }
   }
   retval.first = static_cast<int>(round(min_value));
