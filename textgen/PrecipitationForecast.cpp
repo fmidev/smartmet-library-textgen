@@ -3867,8 +3867,7 @@ Sentence PrecipitationForecast::buildSingleAreaPrecipitationSentence(
     theParameters.theLog << "Mean intensity (max+mean/2.0): " << precipitationIntensity << '\n';
     theParameters.theLog << "Maximum intensity: " << precipitationAbsoluteMaxIntensity << '\n';
 
-    precipitation_type precipitationType(
-        getPrecipitationType(thePeriod, theParameters.theForecastArea));
+    precipitation_type precipitationType(getPrecipitationType(thePeriod, theForecastAreaId));
     unsigned int typeChangeIndex = getPrecipitationTypeChange(dataVector, thePeriod);
     precipitation_form_id precipitationForm =
         get_complete_precipitation_form(theParameters.theVariable,

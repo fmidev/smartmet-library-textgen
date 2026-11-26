@@ -209,6 +209,41 @@ void heavyprecipitation()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the precipitation type when the coast and the inland are reported separately
+ */
+// ----------------------------------------------------------------------
+
+void coastandinland()
+{
+  string result;
+  string expected;
+
+  // Sleet showers inland, continuous rain on the coast. In the whole area
+  // 40% of the precipitation is showers and 40% sleet.
+
+  const Hours inland(13, Hour{1, 100, 100});
+  const Hours coast(13, Hour{1, 0, 0});
+  const Hours full(13, Hour{1, 40, 40});
+
+  expected = "Sisämaassa räntäkuuroja, rannikolla sadetta.";
+  result = precipitation_sentence(inland, coast, full);
+  if (result != expected)
+    TEST_FAILED("Sleet showers inland, rain on the coast: got '" + result + "', expected '" +
+                expected + "'");
+
+  // And the other way round
+
+  expected = "Sisämaassa sadetta, rannikolla räntäkuuroja.";
+  result = precipitation_sentence(coast, inland, full);
+  if (result != expected)
+    TEST_FAILED("Rain inland, sleet showers on the coast: got '" + result + "', expected '" +
+                expected + "'");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -218,7 +253,11 @@ class tests : public tframe::tests
   //! Overridden message separator
   virtual const char* error_message_prefix() const { return "\n\t"; }
   //! Main test suite
-  void test(void) { TEST(heavyprecipitation); }
+  void test(void)
+  {
+    TEST(heavyprecipitation);
+    TEST(coastandinland);
+  }
 
 };  // class tests
 
