@@ -505,6 +505,52 @@ void frost_day()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief A missing severe frost probability is reported as SevereFrost
+ */
+// ----------------------------------------------------------------------
+
+void frost_day_missing_severe_frost()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  WeatherArea area("25,60");
+  TextGenPosixTime time1(2000, 6, 1, 18);
+  TextGenPosixTime time2(2000, 6, 2, 6);
+  WeatherPeriod period(time1, time2);
+  FrostStory story(time1, sources, area, period, "day");
+
+  Settings::set("day::night::starthour", "18");
+  Settings::set("day::night::endhour", "6");
+  Settings::set("day::precision", "10");
+  Settings::set("day::frost_limit", "50");
+  Settings::set("day::severe_frost_limit", "30");
+  Settings::set("day::fake::area::frost", "60,0");
+  Settings::set("day::fake::area::severe_frost", "32700,0");
+  Settings::set("day::fake::coast::value", "60,0");
+  Settings::set("day::fake::inland::value", "60,0");
+
+  std::string message;
+  try
+  {
+    Settings::set("textgen::podictionaries", "../po");
+    dict->init("fi");
+    formatter.dictionary(dict);
+    message = "No exception, story: " + story.makeStory("frost_day").realize(formatter);
+  }
+  catch (const Fmi::Exception& e)
+  {
+    for (const Fmi::Exception* ex = &e; ex != nullptr; ex = ex->getPrevException())
+      message += std::string(ex->getWhat()) + "\n";
+  }
+  if (message.find("SevereFrost value missing") == std::string::npos)
+    TEST_FAILED("Expected an error about a missing SevereFrost value, got: " + message);
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test FrostStory::day() with data instead of fake results
  *
  * The data has a frost probability of 40% and a severe frost probability of 0%
@@ -3558,6 +3604,7 @@ class tests : public tframe::tests
     TEST(frost_twonights);
     TEST(frost_day);
     TEST(frost_day_data);
+    TEST(frost_day_missing_severe_frost);
   }
 
 };  // class tests

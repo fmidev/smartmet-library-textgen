@@ -134,7 +134,8 @@ Paragraph FrostStory::day() const
                                                   itsArea,
                                                   period);
 
-    WeatherResultTools::checkMissingValue("frost_day", Frost, {areafrost, areasevere});
+    WeatherResultTools::checkMissingValue("frost_day", Frost, areafrost);
+    WeatherResultTools::checkMissingValue("frost_day", SevereFrost, areasevere);
 
     log << "Frost Mean(Maximum) for area " << areafrost << '\n';
     log << "SevereFrost Mean(Maximum) for area " << areasevere << '\n';
