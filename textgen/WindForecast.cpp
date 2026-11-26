@@ -3576,8 +3576,9 @@ Sentence WindForecast::getTimePhrase(const WeatherPeriod& thePeriod,
 
     std::string tps = as_string(timePhrase);
     boost::algorithm::to_lower(tps);
-    // remove dot and line feed
-    tps.erase(tps.end() - 2, tps.end());
+    // remove dot and line feed, an empty time phrase has neither
+    if (tps.size() >= 2)
+      tps.erase(tps.end() - 2, tps.end());
 
     if (tps.find("keskiyo") == std::string::npos)
       timePhraseInfo.day_number = actualPeriod.localStartTime().GetWeekday();

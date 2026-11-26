@@ -142,6 +142,25 @@ void turn_from_variable_wind()
 }
 
 // ----------------------------------------------------------------------
+// Without the parts of the day the time phrases are empty
+// ----------------------------------------------------------------------
+
+void no_part_of_the_day()
+{
+  Settings::set(VAR + "::turn_phrases", "plain");
+  Settings::set(VAR + "::specify_part_of_the_day", "false");
+  Forecast forecast(14, 6);
+  const string result =
+      require(forecast.story,
+              "en",
+              "South-easterly wind 4-9 m/s, up to 12 m/s. Southerly wind, south-easterly wind.");
+  Settings::set(VAR + "::specify_part_of_the_day", "true");
+  if (!result.empty())
+    TEST_FAILED(result.c_str());
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
 /*!
  * \brief The actual test driver
  */
@@ -157,6 +176,7 @@ class tests : public tframe::tests
     TEST(plain_turns);
     TEST(veering_and_backing);
     TEST(turn_from_variable_wind);
+    TEST(no_part_of_the_day);
   }
 
 };  // class tests
