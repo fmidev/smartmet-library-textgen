@@ -104,7 +104,7 @@ Paragraph RelativeHumidityStory::lowest() const
              << "on" << PeriodPhraseFactory::create("today", itsVar, itsForecastTime, firstperiod)
              << Integer(humidity1) << *UnitFactory::create(Percent);
 
-    if (days == 2)
+    if (days >= 2)
     {
       WeatherPeriod secondperiod =
           WeatherPeriodTools::getPeriod(itsPeriod, 2, starthour, endhour, maxstarthour, minendhour);

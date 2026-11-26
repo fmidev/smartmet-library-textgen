@@ -175,6 +175,21 @@ void relativehumidity_lowest()
     }
   }
 
+  // 3-day forecasts: the second day is reported, nothing about the third one
+
+  {
+    TextGenPosixTime time1(2003, 6, 3, 6, 0);
+    TextGenPosixTime time2(2003, 6, 5, 18, 0);
+    WeatherPeriod period(time1, time2);
+    RelativeHumidityStory story(time1, sources, area, period, "lowest");
+
+    Settings::set("lowest::fake::day1::minimum", "50,0");
+    Settings::set("lowest::fake::day2::minimum", "20,0");
+    REQUIRE(story, "fi", fun, "Alin suhteellinen kosteus on 50%, huomenna alempi.");
+    REQUIRE(story, "sv", fun, "Den lägsta relativa fuktigheten är 50%, i morgon lägre.");
+    REQUIRE(story, "en", fun, "The lowest relative humidity is 50%, tomorrow lower.");
+  }
+
   TEST_PASSED();
 }
 
