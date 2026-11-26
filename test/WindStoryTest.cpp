@@ -765,6 +765,70 @@ void wind_daily_ranges()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test that WindStory::anomaly() names the day when the period is over 24 hours
+ */
+// ----------------------------------------------------------------------
+
+void wind_anomaly_named_day()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+
+  const string fun = "wind_anomaly";
+
+  // Two summer days, the story is on the latter one (a Tuesday)
+  const TextGenPosixTime time1(2009, 6, 15, 6, 0);
+  const TextGenPosixTime time2(2009, 6, 16, 18, 0);
+  const WeatherPeriod period(time1, time2);
+
+  string result;
+
+  Settings::set("wd::day::starthour", "6");
+  Settings::set("wd::day::endhour", "18");
+  Settings::set("wd::today::phrases", "weekday");
+
+  // Half of the area is coast
+
+  Settings::set("wd::fake::area_percentage", "50.0");
+
+  auto windspeed = [](const string& inland, const string& coast)
+  {
+    for (const string part : {"morning", "afternoon"})
+      for (const string stat : {"min", "max", "mean"})
+      {
+        for (const string where : {"area", "inland", "coast"})
+          Settings::set("wd::fake::temperature::" + part + "::" + where + "::" + stat, "15,0");
+        Settings::set("wd::fake::windspeed::" + part + "::inland::" + stat, inland);
+        Settings::set("wd::fake::windspeed::" + part + "::coast::" + stat, coast);
+        Settings::set("wd::fake::windchill::" + part + "::inland::" + stat, "15,0");
+        Settings::set("wd::fake::windchill::" + part + "::coast::" + stat, "15,0");
+      }
+  };
+
+  // Windy everywhere
+
+  // A new story for each text, since the area remembers the days which have been mentioned
+
+  windspeed("8,0", "8,0");
+  {
+    WindStory story(time1, sources, WeatherArea("25,60"), period, "wd");
+    REQUIRE(story, "fi", fun, "Tiistaina on tuulista.");
+  }
+  {
+    WindStory story(time1, sources, WeatherArea("25,60"), period, "wd");
+    REQUIRE(story, "sv", fun, "På tisdag är det blåsigt.");
+  }
+  {
+    WindStory story(time1, sources, WeatherArea("25,60"), period, "wd");
+    REQUIRE(story, "en", fun, "It is windy on Tuesday.");
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief WindStory::range
  */
 // ----------------------------------------------------------------------
@@ -846,6 +910,7 @@ class tests : public tframe::tests
   void test(void)
   {
     TEST(wind_daily_ranges);
+    TEST(wind_anomaly_named_day);
     TEST(wind_simple_overview);
     TEST(wind_overview);
     TEST(wind_range);

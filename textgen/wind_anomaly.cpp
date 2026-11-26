@@ -186,7 +186,7 @@ struct wind_anomaly_params
   const WeatherPeriod& thePeriod;
   const forecast_season_id& theSeason;
   const TextGenPosixTime& theForecastTime;
-  const short& thePeriodLength;
+  const short thePeriodLength;
   bool theSpecifyPartOfTheDayFlag = false;
   string theFakeVariable;
   bool theCoastalAndInlandTogetherFlag = false;
