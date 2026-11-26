@@ -970,11 +970,10 @@ Sentence CloudinessForecast::cloudinessSentence(const WeatherPeriod& thePeriod,
     {
       if (separateCoastInlandCloudiness(thePeriod))
       {
-        cloudinessSentence << COAST_PHRASE;
+        // cloudiness_sentence writes the area into the sentence
         cloudinessSentence << cloudiness_sentence(
             coastalCloudinessId, thePoutainenFlag, thePeriodPhrase, COAST_PHRASE, theShortForm);
         cloudinessSentence << Delimiter(COMMA_PUNCTUATION_MARK);
-        cloudinessSentence << INLAND_PHRASE;
         cloudinessSentence << cloudiness_sentence(
             inlandCloudinessId, thePoutainenFlag, thePeriodPhrase, INLAND_PHRASE, theShortForm);
       }
