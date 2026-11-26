@@ -82,7 +82,8 @@ std::shared_ptr<TextGen::weather_forecast_result_container> hourly_results(const
   add(PRECIPITATION_TYPE_DATA, [](const Hour& h) { return h.showers; });
   add(PRECIPITATION_FORM_WATER_DATA,
       [](const Hour& h) { return h.intensity > 0 ? 100 - h.sleet : 0.0F; });
-  add(PRECIPITATION_FORM_SLEET_DATA, [](const Hour& h) { return h.intensity > 0 ? h.sleet : 0.0F; });
+  add(PRECIPITATION_FORM_SLEET_DATA,
+      [](const Hour& h) { return h.intensity > 0 ? h.sleet : 0.0F; });
   for (const auto id : {PRECIPITATION_FORM_DRIZZLE_DATA,
                         PRECIPITATION_FORM_SNOW_DATA,
                         PRECIPITATION_FORM_FREEZING_DRIZZLE_DATA,

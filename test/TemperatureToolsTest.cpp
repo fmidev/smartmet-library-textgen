@@ -76,9 +76,9 @@ void afternoon_temperature()
   TextGenPosixTime::SetThreadTimeZone("Europe/Helsinki");
 
   std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
-  weathersource->insert("winterdata",
-                        hourly_data(NFmiMetTime(2003, 1, 15, 0, 0, 0, 1),
-                                    NFmiMetTime(2003, 1, 16, 0, 0, 0, 1)));
+  weathersource->insert(
+      "winterdata",
+      hourly_data(NFmiMetTime(2003, 1, 15, 0, 0, 0, 1), NFmiMetTime(2003, 1, 16, 0, 0, 0, 1)));
 
   AnalysisSources sources;
   sources.setWeatherSource(weathersource);

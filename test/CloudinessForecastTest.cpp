@@ -132,8 +132,9 @@ void cloudinesssentence()
                 "', expected '" + expected + "'");
 
   result = cloudiness_sentence(2, 100, "huomenna", "en");
-  expected = "Tomorrow the weather is clear on the coastal area, tomorrow the weather is cloudy "
-             "inlands.";
+  expected =
+      "Tomorrow the weather is clear on the coastal area, tomorrow the weather is cloudy "
+      "inlands.";
   if (result != expected)
     TEST_FAILED("Clear coast, cloudy inland: got '" + result + "', expected '" + expected + "'");
 

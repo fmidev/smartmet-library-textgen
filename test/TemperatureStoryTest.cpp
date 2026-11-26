@@ -425,8 +425,7 @@ void temperature_day_missing()
       thrown = true;
     }
     if (!thrown)
-      TEST_FAILED("temperature_day should have thrown for missing " + part + " data, got: " +
-                  text);
+      TEST_FAILED("temperature_day should have thrown for missing " + part + " data, got: " + text);
   }
 
   TEST_PASSED();

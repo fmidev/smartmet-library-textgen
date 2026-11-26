@@ -58,8 +58,8 @@ string check_source(const string& theName, TextGen::WeatherArea::Type theType)
 
   if (!(*m2 == *expected))
     return theName + ": the mask of the second data has " + Convert(m2->size()) +
-           " points, the same as that of the first data (" + Convert(m1->size()) +
-           "), expected " + Convert(expected->size());
+           " points, the same as that of the first data (" + Convert(m1->size()) + "), expected " +
+           Convert(expected->size());
 
   // The masks are cached by data
 
