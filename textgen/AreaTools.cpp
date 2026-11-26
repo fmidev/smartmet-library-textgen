@@ -419,8 +419,8 @@ Rect::Rect(const AnalysisSources& theSources,
 
   double lon_min = 180.0;
   double lat_min = 90.0;
-  double lon_max = 0.0;
-  double lat_max = 0.0;
+  double lon_max = -180.0;
+  double lat_max = -90.0;
 
   for (unsigned long it : theIndexMask)
   {
