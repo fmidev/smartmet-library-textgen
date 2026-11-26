@@ -75,6 +75,9 @@ std::string Real::realize(const Dictionary& /*theDictionary*/) const
     ostringstream os;
     os << fixed << setprecision(itsPrecision) << itsReal;
     string result = os.str();
+    // A negative value which rounds to zero is printed as zero, not as -0.0
+    if (!result.empty() && result[0] == '-' && result.find_first_not_of("-0.") == string::npos)
+      result.erase(0, 1);
     if (!itsComma)
       NFmiStringTools::ReplaceChars(result, '.', ',');
     return result;

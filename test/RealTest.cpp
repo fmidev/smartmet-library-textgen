@@ -52,6 +52,26 @@ void realize_real(void)
   TEST_PASSED();
 }
 
+//! Test realize() for negative values which round to zero
+void realize_negative_zero(void)
+{
+  using namespace TextGen;
+
+  Real n1(-0.04);
+  if (n1.realize(NullDictionary()) != "0.0")
+    TEST_FAILED("realization of real(-0.04) failed: " + n1.realize(NullDictionary()));
+
+  Real n2(-0.004, 2, false);
+  if (n2.realize(NullDictionary()) != "0,00")
+    TEST_FAILED("realization of real(-0.004,2,false) failed: " + n2.realize(NullDictionary()));
+
+  Real n3(-0.06);
+  if (n3.realize(NullDictionary()) != "-0.1")
+    TEST_FAILED("realization of real(-0.06) failed: " + n3.realize(NullDictionary()));
+
+  TEST_PASSED();
+}
+
 //! The actual test driver
 class tests : public tframe::tests
 {
@@ -62,6 +82,7 @@ class tests : public tframe::tests
   {
     TEST(structors);
     TEST(realize_real);
+    TEST(realize_negative_zero);
   }
 
 };  // class tests
