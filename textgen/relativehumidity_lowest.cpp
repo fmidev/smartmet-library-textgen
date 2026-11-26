@@ -73,6 +73,12 @@ Paragraph RelativeHumidityStory::lowest() const
     const int days =
         WeatherPeriodTools::countPeriods(itsPeriod, starthour, endhour, maxstarthour, minendhour);
 
+    if (days <= 0)
+    {
+      log << paragraph;
+      return paragraph;
+    }
+
     WeatherPeriod firstperiod =
         WeatherPeriodTools::getPeriod(itsPeriod, 1, starthour, endhour, maxstarthour, minendhour);
 

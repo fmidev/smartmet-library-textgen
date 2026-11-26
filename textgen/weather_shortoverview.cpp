@@ -211,6 +211,13 @@ Paragraph WeatherStory::shortoverview() const
       HourPeriodGenerator generator(
           itsPeriod, r_starthour, r_endhour, r_maxstarthour, r_minendhour);
 
+      // Nothing to say about a period without a full day, as in the other stories
+      if (generator.size() == 0)
+      {
+        log << paragraph;
+        return paragraph;
+      }
+
       WeatherPeriod last_rainy_period = generator.period(1);
       WeatherPeriod last_partly_rainy_period = generator.period(1);
 

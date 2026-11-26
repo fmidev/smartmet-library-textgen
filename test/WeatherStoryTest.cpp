@@ -172,6 +172,21 @@ void short_overview()
     require(story, "en", fun, "The weather is unstable.");
   }
 
+  // A period without a full day gives an empty story
+  {
+    WeatherPeriod shortperiod(TextGenPosixTime(2003, 6, 1, 6, 0),
+                              TextGenPosixTime(2003, 6, 1, 18, 0));
+    WeatherStory shortstory(time1, sources, area, shortperiod, "a");
+    try
+    {
+      require(shortstory, "fi", fun, "");
+    }
+    catch (...)
+    {
+      TEST_FAILED("A period without a full day should give an empty story, not an exception");
+    }
+  }
+
   TEST_PASSED();
 }
 

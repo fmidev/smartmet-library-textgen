@@ -850,6 +850,23 @@ void temperature_dailymax()
             "same, on Tuesday 8...12 degrees, on Wednesday about 4 degrees.");
   }
 
+  // A period without a full day gives an empty story
+  {
+    TextGenPosixTime time1(2003, 6, 1, 8, 0);
+    TextGenPosixTime time2(2003, 6, 1, 12, 0);
+    WeatherPeriod period(time1, time2);
+    TemperatureStory story(time1, sources, area, period, "dailymax");
+
+    try
+    {
+      require(story, "fi", fun, "");
+    }
+    catch (...)
+    {
+      TEST_FAILED("A period without a full day should give an empty story, not an exception");
+    }
+  }
+
   TEST_PASSED();
 }
 

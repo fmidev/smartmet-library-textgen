@@ -157,6 +157,24 @@ void relativehumidity_lowest()
         story, "en", fun, "The lowest relative humidity is 50%, tomorrow significantly higher.");
   }
 
+  // A period without a full day gives an empty story
+
+  {
+    TextGenPosixTime time1(2003, 6, 3, 8, 0);
+    TextGenPosixTime time2(2003, 6, 3, 12, 0);
+    WeatherPeriod period(time1, time2);
+    RelativeHumidityStory story(time1, sources, area, period, "lowest");
+
+    try
+    {
+      REQUIRE(story, "fi", fun, "");
+    }
+    catch (...)
+    {
+      TEST_FAILED("A period without a full day should give an empty story, not an exception");
+    }
+  }
+
   TEST_PASSED();
 }
 

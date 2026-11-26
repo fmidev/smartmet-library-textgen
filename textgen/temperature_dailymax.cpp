@@ -66,6 +66,12 @@ Paragraph TemperatureStory::dailymax() const
 
     const int days = countPeriods(itsPeriod, starthour, endhour, maxstarthour, minendhour);
 
+    if (days <= 0)
+    {
+      log << paragraph;
+      return paragraph;
+    }
+
     WeatherPeriod period = getPeriod(itsPeriod, 1, starthour, endhour, maxstarthour, minendhour);
 
     GridForecaster forecaster;
