@@ -23,6 +23,7 @@
 #include <calculator/WeatherParameter.h>
 #include <calculator/WeatherPeriod.h>
 #include <calculator/WeatherResult.h>
+#include <calculator/WeatherResultTools.h>
 #include <macgyver/Exception.h>
 #include <newbase/NFmiGlobals.h>
 #include <newbase/NFmiStringTools.h>
@@ -366,6 +367,9 @@ Paragraph TemperatureStory::day() const
                                areaminday,
                                areamaxday);
 
+        WeatherResultTools::checkMissingValue(
+            "temperature_day", Temperature, {areameanday, areaminday, areamaxday});
+
         log << "Day results for coast:\n";
         calculate_mean_min_max(log,
                                forecaster,
@@ -413,6 +417,9 @@ Paragraph TemperatureStory::day() const
                                areameannight,
                                areaminnight,
                                areamaxnight);
+
+        WeatherResultTools::checkMissingValue(
+            "temperature_day", Temperature, {areameannight, areaminnight, areamaxnight});
 
         log << "Night results for coast:\n";
         calculate_mean_min_max(log,

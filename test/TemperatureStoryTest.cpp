@@ -371,6 +371,69 @@ void temperature_day()
 }
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test TemperatureStory::day() when the data does not cover the period
+ */
+// ----------------------------------------------------------------------
+
+void temperature_day_missing()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  WeatherArea area("25,60");
+
+  TextGenPosixTime time1(2000, 1, 1, 6);
+  TextGenPosixTime time2(2000, 1, 2, 6);
+  WeatherPeriod period(time1, time2);
+  TemperatureStory story(time1, sources, area, period, "daymissing");
+
+  const string fun = "temperature_day";
+
+  Settings::set("daymissing::day::starthour", "6");
+  Settings::set("daymissing::day::endhour", "18");
+  Settings::set("daymissing::night::starthour", "18");
+  Settings::set("daymissing::night::endhour", "6");
+
+  auto setvalues = [](const string& part, const string& value)
+  {
+    for (const string where : {"area", "coast", "inland"})
+      for (const string stat : {"mean", "min", "max"})
+        Settings::set("daymissing::fake::" + part + "::" + where + "::" + stat, value);
+  };
+
+  setvalues("day1", "15,0");
+  setvalues("night1", "5,0");
+  require(story,
+          "fi",
+          fun,
+          "Päivän ylin lämpötila on noin 15 astetta. Yön alin lämpötila on noin 5 astetta.");
+
+  // The missing value must not be reported as a temperature
+
+  for (const string part : {"night1", "day1"})
+  {
+    setvalues(part, "32700,0");
+    bool thrown = false;
+    string text;
+    try
+    {
+      text = get_story(story, "fi", fun);
+    }
+    catch (...)
+    {
+      thrown = true;
+    }
+    if (!thrown)
+      TEST_FAILED("temperature_day should have thrown for missing " + part + " data, got: " +
+                  text);
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test TemperatureStory::mean()
  */
 // ----------------------------------------------------------------------
@@ -12617,6 +12680,7 @@ class tests : public tframe::tests
     TEST(temperature_max36hours);
     TEST(temperature_anomaly);
     TEST(temperature_day);
+    TEST(temperature_day_missing);
     TEST(temperature_mean);
     TEST(temperature_meanmax);
     TEST(temperature_meanmin);
