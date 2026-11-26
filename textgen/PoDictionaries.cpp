@@ -86,11 +86,15 @@ void PoDictionaries::init(const std::string& theLanguage)
     if (theLanguage == itsPimple->itsLanguage)
       return;
 
-    itsPimple->itsLanguage = theLanguage;
-
-    itsPimple->itsCurrentDictionary = itsPimple->itsData.find(theLanguage);
-    if (itsPimple->itsCurrentDictionary != itsPimple->itsData.end())
+    auto pos = itsPimple->itsData.find(theLanguage);
+    if (pos != itsPimple->itsData.end())
+    {
+      itsPimple->itsLanguage = theLanguage;
+      itsPimple->itsCurrentDictionary = pos;
       return;
+    }
+
+    // The active language is not changed if the loading fails
 
     std::shared_ptr<PoDictionary> dict(new PoDictionary);
     if (dict == nullptr)
@@ -100,6 +104,7 @@ void PoDictionaries::init(const std::string& theLanguage)
 
     itsPimple->itsData.insert(Pimple::storage_type::value_type(theLanguage, dict));
     itsPimple->itsCurrentDictionary = itsPimple->itsData.find(theLanguage);
+    itsPimple->itsLanguage = theLanguage;
 
     itsPimple->itsInitialized = true;
   }

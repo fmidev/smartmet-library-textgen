@@ -159,15 +159,17 @@ void DatabaseDictionaries::init(const std::string& theLanguage)
     if (theLanguage == itsPimple->itsLanguage)
       return;
 
-    itsPimple->itsLanguage = theLanguage;
-
     // Activate old language if possible
 
-    itsPimple->itsCurrentDictionary = itsPimple->itsData.find(theLanguage);
-    if (itsPimple->itsCurrentDictionary != itsPimple->itsData.end())
+    auto pos = itsPimple->itsData.find(theLanguage);
+    if (pos != itsPimple->itsData.end())
+    {
+      itsPimple->itsLanguage = theLanguage;
+      itsPimple->itsCurrentDictionary = pos;
       return;
+    }
 
-    // Load new language
+    // Load new language. The active language is not changed if the loading fails.
 
     std::shared_ptr<DatabaseDictionary> dict;
     if (itsDictionaryId == "mysql")
@@ -181,6 +183,7 @@ void DatabaseDictionaries::init(const std::string& theLanguage)
 
     itsPimple->itsData.insert(Pimple::storage_type::value_type(theLanguage, dict));
     itsPimple->itsCurrentDictionary = itsPimple->itsData.find(theLanguage);
+    itsPimple->itsLanguage = theLanguage;
 
     itsPimple->itsInitialized = true;
   }
