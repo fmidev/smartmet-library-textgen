@@ -197,7 +197,8 @@ string SpeechTextFormatter::visit(const Sentence& theSentence) const
     string ret =
         TextFormatterTools::realize(theSentence.begin(), theSentence.end(), *this, sep, "");
     ret = TextFormatterTools::capitalize(ret);
-    if (!ret.empty())
+    // A sentence ending in a colon introduces the next one and gets no sentence end
+    if (!ret.empty() && ret.back() != ':')
       ret += TextFormatterTools::sentenceEnd(itsDictionary.get());
 
     return ret;

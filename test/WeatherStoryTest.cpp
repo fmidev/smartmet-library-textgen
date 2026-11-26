@@ -352,7 +352,7 @@ void weather_forecast_split()
     require(story,
             "fi",
             fun,
-            "Alueen länsiosassa:. Sadekuuroja, ukkosta. Alueen itäosassa:. Sadekuuroja, ukkosta.");
+            "Alueen länsiosassa: Sadekuuroja, ukkosta. Alueen itäosassa: Sadekuuroja, ukkosta.");
   }
 
   // Southern and northern parts
@@ -364,7 +364,7 @@ void weather_forecast_split()
         story,
         "fi",
         fun,
-        "Alueen eteläosassa:. Sadekuuroja, ukkosta. Alueen pohjoisosassa:. Sadekuuroja, ukkosta.");
+        "Alueen eteläosassa: Sadekuuroja, ukkosta. Alueen pohjoisosassa: Sadekuuroja, ukkosta.");
   }
 
   TEST_PASSED();
