@@ -197,7 +197,7 @@ std::string format_time(const TextGenPosixTime& theTime, const std::string& theF
 
     std::string formatted_string(string_stream.str());
 
-    if (formatted_string.at(0) == '"')
+    if (!formatted_string.empty() && formatted_string.at(0) == '"')
       formatted_string = formatted_string.substr(1, formatted_string.length() - 2);
 
     return formatted_string;
