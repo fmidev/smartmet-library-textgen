@@ -1277,6 +1277,7 @@ Sentence handle_anomaly_and_shortrun_trend_sentences(
     if (theParameters.theAnomalyPhrase == SAA_ON_POIKKEUKSELLISEN_KOLEAA ||
         theParameters.theAnomalyPhrase == SAA_ON_HARVINAISEN_LAMMINTA ||
         theParameters.theAnomalyPhrase == SAA_ON_POIKKEUKSLLISEN_LAMMINTA ||
+        theParameters.theAnomalyPhrase == SAA_ON_POIKKEUKSLLISEN_LEUTOA ||
         theParameters.theAnomalyPhrase == SAA_ON_HYVIN_LEUTOA)
     {
       sentence << anomalySentence;

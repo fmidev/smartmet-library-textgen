@@ -12749,6 +12749,73 @@ void temperature_anomaly()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the exceptionally mild weather sentence of TemperatureStory::anomaly()
+ */
+// ----------------------------------------------------------------------
+
+void temperature_anomaly_mild()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  const string fun = "temperature_anomaly";
+
+  Settings::set("textgen::tmax_climatology", "data/tmax_textgen.sqd");
+  Settings::set("textgen::fractiles_climatology", "data/tmax_textgen.sqd");
+  Settings::set("mild::day::starthour", "6");
+  Settings::set("mild::day::maxstarthour", "11");
+  Settings::set("mild::day::endhour", "18");
+  Settings::set("mild::night::starthour", "18");
+  Settings::set("mild::night::endhour", "6");
+  Settings::set("mild::fake::growing_season_on", "false");
+  Settings::set("mild::fake::fractile02_limit", "2.0");
+  Settings::set("mild::fake::fractile::winter::F02", "-25.0");
+  Settings::set("mild::fake::fractile::winter::F12", "-20.0");
+  Settings::set("mild::fake::fractile::winter::F37", "-15.0");
+  Settings::set("mild::fake::fractile::winter::F50", "-10.0");
+  Settings::set("mild::fake::fractile::winter::F63", "-5.0");
+  Settings::set("mild::fake::fractile::winter::F88", "0.0");
+  Settings::set("mild::fake::fractile::winter::F98", "3.0");
+
+  // Two winter days with the same temperature and no trend
+
+  for (const string day : {"day_before_day1", "day1", "day2", "day_after_day2"})
+    for (const string part : {"area", "inland", "coast"})
+      for (const string stat : {"min", "max", "mean"})
+        Settings::set("mild::fake::temperature::" + day + "::afternoon::" + part + "::" + stat,
+                      "5,0");
+
+  TextGenPosixTime time1(2009, 1, 1, 6, 0, 0);
+  TextGenPosixTime time2(2009, 1, 2, 18, 0, 0);
+  WeatherPeriod period(time1, time2);
+
+  AnalysisSources sources;
+  WeatherArea area("25,60");
+  TemperatureStory story(time1, sources, area, period, "mild");
+
+  // Normal temperatures
+
+  Settings::set("mild::fake::fractile::share::F02", "0,0");
+  Settings::set("mild::fake::fractile::share::F12", "0,0");
+  Settings::set("mild::fake::fractile::share::F88", "0,0");
+  Settings::set("mild::fake::fractile::share::F98", "0,0");
+  require(story, "fi", fun, "");
+
+  // Very mild: over the fractile 88 in 90% of the area
+
+  Settings::set("mild::fake::fractile::share::F88", "90,0");
+  require(story, "fi", fun, "Sää on hyvin leutoa.");
+
+  // Exceptionally mild: over the fractile 98 in 90% of the area
+
+  Settings::set("mild::fake::fractile::share::F98", "90,0");
+  require(story, "fi", fun, "Sää on poikkeuksellisen leutoa.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -12763,6 +12830,7 @@ class tests : public tframe::tests
     TEST(temperature_max36hours);
     TEST(temperature_max36hours_coast_or_inland);
     TEST(temperature_anomaly);
+    TEST(temperature_anomaly_mild);
     TEST(temperature_day);
     TEST(temperature_day_missing);
     TEST(temperature_mean);
