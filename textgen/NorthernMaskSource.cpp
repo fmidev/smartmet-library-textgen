@@ -125,7 +125,7 @@ NorthernMaskSource::mask_type NorthernMaskSource::Pimple::find(const WeatherId& 
     for (it = itsMaskStorage.begin(); it != itsMaskStorage.end(); ++it)
     {
       // identicalArea-function compares more than operator ==
-      if (it->first.itsArea.identicalArea(theArea))
+      if (it->first.itsID == theID && it->first.itsArea.identicalArea(theArea))
         return it->second;
     }
 
