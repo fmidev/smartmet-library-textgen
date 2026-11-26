@@ -192,8 +192,20 @@ string SoneraTextFormatter::format(const Glyph& theGlyph) const
   {
     static string dummy("dummy");
 
+    // A new document starts from an empty output
+    if (itsDepth == 0)
+      itsParts.clear();
+
     ++itsDepth;
-    theGlyph.realize(*this);
+    try
+    {
+      theGlyph.realize(*this);
+    }
+    catch (...)
+    {
+      --itsDepth;
+      throw;
+    }
     --itsDepth;
 
     if (itsDepth > 0)

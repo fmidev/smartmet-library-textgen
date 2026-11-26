@@ -140,6 +140,33 @@ void sonera()
   TEST_PASSED();
 }
 
+void sonera_twice()
+{
+  // A second format call on the same formatter must not repeat the first document
+  dict->init("en");
+  TextGen::SoneraTextFormatter formatter;
+  formatter.dictionary(dict);
+  const std::string first = formatter.format(document());
+  const std::string second = formatter.format(document());
+  if (first != second)
+    TEST_FAILED("Expected '" + first + "', got '" + second + "'");
+
+  // Nor may a failed format call break the later ones
+  TextGen::Sentence bad;
+  bad << "no such phrase in any dictionary";
+  try
+  {
+    formatter.format(bad);
+  }
+  catch (...)
+  {
+  }
+  const std::string third = formatter.format(document());
+  if (first != third)
+    TEST_FAILED("After a failure expected '" + first + "', got '" + third + "'");
+  TEST_PASSED();
+}
+
 // ----------------------------------------------------------------------
 
 class tests : public tframe::tests
@@ -154,6 +181,7 @@ class tests : public tframe::tests
     TEST(debug);
     TEST(extended_debug_times);
     TEST(sonera);
+    TEST(sonera_twice);
   }
 };
 
