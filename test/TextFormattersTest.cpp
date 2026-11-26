@@ -9,6 +9,7 @@
 #include "Dictionary.h"
 #include "DictionaryFactory.h"
 #include "Document.h"
+#include "ExtendedDebugTextFormatter.h"
 #include "Header.h"
 #include "HtmlTextFormatter.h"
 #include "Integer.h"
@@ -18,6 +19,8 @@
 #include "Sentence.h"
 #include "SoneraTextFormatter.h"
 #include "SpeechTextFormatter.h"
+#include "TimePeriod.h"
+#include "WeatherTime.h"
 #include "WmlTextFormatter.h"
 #include <boost/locale.hpp>
 #include <calculator/Settings.h>
@@ -107,6 +110,28 @@ void debug()
   TEST_PASSED();
 }
 
+void extended_debug_times()
+{
+  // Times and time periods must be well formed tags like the other glyphs
+  using namespace TextGen;
+  Settings::set("::timeformat", "%Y");
+  Settings::set("::startformat", "%Y");
+  Settings::set("::endformat", "%Y");
+  Sentence s;
+  s << WeatherTime(TextGenPosixTime(2003, 1, 15, 6))
+    << TimePeriod(
+           WeatherPeriod(TextGenPosixTime(2003, 1, 15, 6), TextGenPosixTime(2004, 1, 15, 6)));
+  dict->init("en");
+  ExtendedDebugTextFormatter formatter;
+  formatter.dictionary(dict);
+  const std::string result = formatter.format(s);
+  if (result.find("<time var=\"\">2003</time>") == std::string::npos ||
+      result.find("<timeperiod var=\"\">2003") == std::string::npos ||
+      result.find("2004</timeperiod>") == std::string::npos)
+    TEST_FAILED("Malformed time tags: '" + result + "'");
+  TEST_PASSED();
+}
+
 void sonera()
 {
   require<TextGen::SoneraTextFormatter>(
@@ -127,6 +152,7 @@ class tests : public tframe::tests
     TEST(wml);
     TEST(speech);
     TEST(debug);
+    TEST(extended_debug_times);
     TEST(sonera);
   }
 };

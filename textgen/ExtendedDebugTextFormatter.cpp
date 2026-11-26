@@ -304,7 +304,7 @@ string ExtendedDebugTextFormatter::visit(const WeatherTime& theTime) const
   try
   {
     auto txt = TextFormatterTools::format_time(theTime.time(), itsStoryVar, "debug");
-    return "<time var=\"" + txt + "\"</time>";
+    return "<time var=\"" + itsSectionVar + "\">" + txt + "</time>";
   }
   catch (...)
   {
@@ -323,7 +323,7 @@ string ExtendedDebugTextFormatter::visit(const TimePeriod& thePeriod) const
   try
   {
     auto txt = TextFormatterTools::format_time(thePeriod.weatherPeriod(), itsStoryVar, "debug");
-    return "<timeperiod var=\"" + txt + "\"</timeperiod>";
+    return "<timeperiod var=\"" + itsSectionVar + "\">" + txt + "</timeperiod>";
   }
   catch (...)
   {
