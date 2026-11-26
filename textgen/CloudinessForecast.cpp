@@ -1151,7 +1151,7 @@ cloudiness_id CloudinessForecast::getCloudinessId(const float& theMin,
                                                   const float& theMax,
                                                   const float& /*theStandardDeviation*/) const
 {
-  if (theMean == -1)
+  if (theMean == -1 || theMean == kFloatMissing)
     return MISSING_CLOUDINESS_ID;
 
   if (theMin > itsParameters.theAlmostClearSkyUpperLimit &&

@@ -179,6 +179,47 @@ void shortperiod()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test CloudinessForecast::getCloudinessId for a period without data
+ */
+// ----------------------------------------------------------------------
+
+void missingcloudiness()
+{
+  using namespace TextGen;
+
+  const string var = "cloudinesstest";
+  const WeatherArea area("25,60");
+  const AnalysisSources sources;
+  MessageLogger log("CloudinessForecastTest");
+
+  const TextGenPosixTime starttime(2003, 6, 2, 6, 0);
+  const TextGenPosixTime endtime(2003, 6, 2, 18, 0);
+  const WeatherPeriod period(starttime, endtime);
+
+  wf_story_params params(var, area, period, period, starttime, sources, log);
+  params.theForecastArea = AreaTools::INLAND_AREA;
+  params.theClearSkyUpperLimit = SELKEA_UPPER_LIMIT;
+  params.theAlmostClearSkyUpperLimit = MELKEIN_SELKEA_UPPER_LIMIT;
+  params.thePartlyCloudySkyUpperLimit = PUOLIPILVISTA_UPPER_LIMIT;
+  params.theMostlyCloudySkyUpperLimit = VERRATTAIN_PILVISTA_UPPER_LIMIT;
+  params.theCompleteData[AreaTools::INLAND_AREA] = cloudiness_data(period, 2);
+
+  CloudinessForecast forecast(params);
+
+  if (forecast.getCloudinessId(period) != SELKEA)
+    TEST_FAILED("Clear sky should be SELKEA");
+
+  const WeatherPeriod nodata(TextGenPosixTime(2003, 6, 3, 6, 0),
+                             TextGenPosixTime(2003, 6, 3, 18, 0));
+  const cloudiness_id id = forecast.getCloudinessId(nodata);
+  if (id != MISSING_CLOUDINESS_ID)
+    TEST_FAILED("A period without data should be MISSING_CLOUDINESS_ID, got " + std::to_string(id));
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -192,6 +233,7 @@ class tests : public tframe::tests
   {
     TEST(cloudinesssentence);
     TEST(shortperiod);
+    TEST(missingcloudiness);
   }
 
 };  // class tests
