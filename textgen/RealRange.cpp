@@ -79,8 +79,13 @@ std::string RealRange::realize(const Dictionary& /*theDictionary*/) const
   try
   {
     std::ostringstream os;
-    if (itsStartValue == itsEndValue)
-      os << fixed << setprecision(itsPrecision) << itsStartValue;
+    std::ostringstream start;
+    std::ostringstream end;
+    start << fixed << setprecision(itsPrecision) << itsStartValue;
+    end << fixed << setprecision(itsPrecision) << itsEndValue;
+    // Values which are equal at the output precision are not printed as a range
+    if (start.str() == end.str())
+      os << start.str();
     else
     {
       if (itsStartValue < 0 && itsEndValue > 0)
