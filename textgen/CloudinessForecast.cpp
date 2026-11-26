@@ -457,7 +457,7 @@ void CloudinessForecast::findOutCloudinessWeatherEvents(
 {
   try
   {
-    for (unsigned int i = 3; i < theData->size() - 3; i++)
+    for (unsigned int i = 3; i + 3 < theData->size(); i++)
     {
       WeatherPeriod firstHalfPeriod(theData->at(0)->thePeriod.localStartTime(),
                                     theData->at(i)->thePeriod.localEndTime());

@@ -142,6 +142,43 @@ void cloudinesssentence()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test CloudinessForecast with a period of two hours
+ *
+ * The weather event search must not index past the end of a short data vector
+ */
+// ----------------------------------------------------------------------
+
+void shortperiod()
+{
+  using namespace TextGen;
+
+  const string var = "cloudinesstest";
+  const WeatherArea area("25,60");
+  const AnalysisSources sources;
+  MessageLogger log("CloudinessForecastTest");
+
+  const TextGenPosixTime starttime(2003, 6, 2, 6, 0);
+  const TextGenPosixTime endtime(2003, 6, 2, 8, 0);
+  const WeatherPeriod period(starttime, endtime);
+
+  wf_story_params params(var, area, period, period, starttime, sources, log);
+  params.theForecastArea = AreaTools::INLAND_AREA;
+  params.theCompleteData[AreaTools::INLAND_AREA] = cloudiness_data(period, 100);
+
+  try
+  {
+    CloudinessForecast forecast(params);
+  }
+  catch (...)
+  {
+    TEST_FAILED("CloudinessForecast should accept a period of two hours");
+  }
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -151,7 +188,11 @@ class tests : public tframe::tests
   //! Overridden message separator
   virtual const char* error_message_prefix() const { return "\n\t"; }
   //! Main test suite
-  void test(void) { TEST(cloudinesssentence); }
+  void test(void)
+  {
+    TEST(cloudinesssentence);
+    TEST(shortperiod);
+  }
 
 };  // class tests
 
