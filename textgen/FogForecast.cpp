@@ -707,6 +707,7 @@ bool FogForecast::getFogPeriodAndIdMultiple(const WeatherPeriod& theForecastPeri
     float forecastPeriodLength =
         theForecastPeriod.localEndTime().DifferenceInHours(theForecastPeriod.localStartTime());
     int longestFogPeriodIndex = -1;
+    int longestFogPeriodLength = 0;  // inside the forecast period
     int firstPeriodIndex = -1;
     int lastPeriodIndex = -1;
     int fogIdSum = 0;
@@ -727,14 +728,13 @@ bool FogForecast::getFogPeriodAndIdMultiple(const WeatherPeriod& theForecastPeri
       if (longestFogPeriodIndex == -1)
       {
         longestFogPeriodIndex = i;
+        longestFogPeriodLength = actualPeriodLength;
         firstPeriodIndex = i;
       }
-      else
+      else if (actualPeriodLength > longestFogPeriodLength)
       {
-        WeatherPeriod longestPeriod = theFogTypePeriods.at(longestFogPeriodIndex).first;
-        if (actualPeriodLength >
-            longestPeriod.localEndTime().DifferenceInHours(longestPeriod.localStartTime()))
-          longestFogPeriodIndex = i;
+        longestFogPeriodIndex = i;
+        longestFogPeriodLength = actualPeriodLength;
       }
 
       lastPeriodIndex = i;

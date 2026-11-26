@@ -207,6 +207,93 @@ void marinefog()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief The fog of an inland area during 2.6.2003 06-18 for the given hourly fog extents
+ *
+ * The extents are for the hours 1.6.2003 19:00, 20:00, ..., the result is the fog type and
+ * the period of FogForecast::fogInfo()
+ */
+// ----------------------------------------------------------------------
+
+string fog_info(const vector<float>& theModerateFog, const vector<float>& theDenseFog)
+{
+  using namespace TextGen;
+
+  const string var = "fogtest";
+  const WeatherArea area("25,60");
+  const AnalysisSources sources;
+  MessageLogger log("FogForecastTest");
+
+  const TextGenPosixTime starttime(2003, 6, 1, 18, 0);
+  TextGenPosixTime endtime(starttime);
+  endtime.ChangeByHours(theModerateFog.size());
+  const WeatherPeriod period(starttime, endtime);
+
+  wf_story_params params(var, area, period, period, starttime, sources, log);
+  params.theForecastArea = AreaTools::INLAND_AREA;
+
+  auto moderate = std::make_shared<weather_result_data_item_vector>();
+  auto dense = std::make_shared<weather_result_data_item_vector>();
+
+  for (size_t i = 0; i < theModerateFog.size(); i++)
+  {
+    TextGenPosixTime t(starttime);
+    t.ChangeByHours(i + 1);
+    const WeatherPeriod hour(t, t);
+    moderate->push_back(
+        std::make_shared<WeatherResultDataItem>(hour, WeatherResult(theModerateFog[i], 0), AAMU));
+    dense->push_back(
+        std::make_shared<WeatherResultDataItem>(hour, WeatherResult(theDenseFog[i], 0), AAMU));
+  }
+
+  auto results = std::make_shared<weather_forecast_result_container>();
+  (*results)[FOG_INTENSITY_MODERATE_DATA] = moderate;
+  (*results)[FOG_INTENSITY_DENSE_DATA] = dense;
+  params.theCompleteData[AreaTools::INLAND_AREA] = results;
+
+  FogForecast forecast(params);
+
+  const FogInfo info = forecast.fogInfo(
+      WeatherPeriod(TextGenPosixTime(2003, 6, 2, 6, 0), TextGenPosixTime(2003, 6, 2, 18, 0)));
+
+  ostringstream out;
+  out << info.id << ' ' << info.period.localStartTime() << "..." << info.period.localEndTime();
+  return out.str();
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test the choice of the longest fog period inside the forecast period
+ */
+// ----------------------------------------------------------------------
+
+void longestfogperiod()
+{
+  using namespace TextGen;
+
+  // Fog 1.6 20:00 - 2.6 07:00, no fog at 08, possibly dense fog 09-18. Only one hour of the
+  // first fog is inside 06-18, the second one covers 9 of its 12 hours (over 70 %), and the
+  // second one is reported.
+  vector<float> moderate(36, 0);
+  vector<float> dense(36, 0);
+  for (int i = 1; i <= 12; i++)
+    moderate[i] = 100;
+  for (int i = 14; i <= 23; i++)
+  {
+    moderate[i] = 50;
+    dense[i] = 50;
+  }
+
+  const string result = fog_info(moderate, dense);
+  const string expected =
+      std::to_string(FOG_POSSIBLY_DENSE) + " 2003-06-02T09:00:00...2003-06-02T18:00:00";
+  if (result != expected)
+    TEST_FAILED("Got '" + result + "', expected '" + expected + "'");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -220,6 +307,7 @@ class tests : public tframe::tests
   {
     TEST(fogtypeperiods);
     TEST(marinefog);
+    TEST(longestfogperiod);
   }
 
 };  // class tests
