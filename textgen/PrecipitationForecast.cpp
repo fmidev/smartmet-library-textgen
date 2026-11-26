@@ -3263,7 +3263,8 @@ WeatherPeriod PrecipitationForecast::getHeavyPrecipitationPeriod(
         heavyPrecipitationEndIndex = -1;
       }
     }
-    if (heavyPrecipitationStartIndex != -1 && heavyPrecipitationPeriods.empty())
+    // heavy precipitation until the end of the period
+    if (heavyPrecipitationStartIndex != -1)
     {
       heavyPrecipitationPeriods.emplace_back(
           theDataVector[heavyPrecipitationStartIndex]->theObservationTime,
