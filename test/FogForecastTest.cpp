@@ -3,6 +3,7 @@
 #include "MessageLogger.h"
 #include "WeatherForecast.h"
 #include <calculator/AnalysisSources.h>
+#include <calculator/Settings.h>
 #include <calculator/TextGenPosixTime.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
@@ -122,6 +123,90 @@ void fogtypeperiods()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief The fog type for an area with constant fog in the given parts of the area
+ */
+// ----------------------------------------------------------------------
+
+TextGen::fog_type_id fog_type(const string& theAreaName, unsigned short theForecastArea)
+{
+  using namespace TextGen;
+
+  const string var = "fogtest";
+  const WeatherArea area("25,60", theAreaName);
+  const AnalysisSources sources;
+  MessageLogger log("FogForecastTest");
+
+  const TextGenPosixTime starttime(2003, 6, 1, 18, 0);
+  TextGenPosixTime endtime(starttime);
+  endtime.ChangeByHours(36);
+  const WeatherPeriod period(starttime, endtime);
+
+  wf_story_params params(var, area, period, period, starttime, sources, log);
+  params.theForecastArea = theForecastArea;
+
+  for (const auto id : {AreaTools::INLAND_AREA, AreaTools::COASTAL_AREA, AreaTools::FULL_AREA})
+  {
+    if (!(theForecastArea & id))
+      continue;
+
+    auto moderate = std::make_shared<weather_result_data_item_vector>();
+    auto dense = std::make_shared<weather_result_data_item_vector>();
+
+    // No fog during the first hour, then fog everywhere
+    for (int i = 0; i < 36; i++)
+    {
+      TextGenPosixTime t(starttime);
+      t.ChangeByHours(i + 1);
+      const WeatherPeriod hour(t, t);
+      moderate->push_back(std::make_shared<WeatherResultDataItem>(
+          hour, WeatherResult(i == 0 ? 0 : 100, 0), AAMU));
+      dense->push_back(std::make_shared<WeatherResultDataItem>(hour, WeatherResult(0, 0), AAMU));
+    }
+
+    auto results = std::make_shared<weather_forecast_result_container>();
+    (*results)[FOG_INTENSITY_MODERATE_DATA] = moderate;
+    (*results)[FOG_INTENSITY_DENSE_DATA] = dense;
+    params.theCompleteData[id] = results;
+  }
+
+  FogForecast forecast(params);
+
+  TextGenPosixTime t1(starttime);
+  t1.ChangeByHours(6);
+  return forecast.fogInfo(WeatherPeriod(t1, endtime)).id;
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test that the fog of a sea area is found also when the area has coast points only
+ */
+// ----------------------------------------------------------------------
+
+void marinefog()
+{
+  using namespace TextGen;
+
+  Settings::set("qdtext::areas::marine::sea", "true");
+
+  // A land area for reference
+
+  if (fog_type("land", AreaTools::INLAND_AREA) != FOG)
+    TEST_FAILED("Fog in an inland area should be reported");
+  if (fog_type("land", AreaTools::COASTAL_AREA) != FOG)
+    TEST_FAILED("Fog in a coastal area should be reported");
+
+  // A sea area with open sea points only, and one with points of the coastal zone only
+
+  if (fog_type("sea", AreaTools::INLAND_AREA) != FOG)
+    TEST_FAILED("Fog in a sea area outside the coastal zone should be reported");
+  if (fog_type("sea", AreaTools::COASTAL_AREA) != FOG)
+    TEST_FAILED("Fog in a sea area inside the coastal zone should be reported");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -131,7 +216,11 @@ class tests : public tframe::tests
   //! Overridden message separator
   virtual const char* error_message_prefix() const { return "\n\t"; }
   //! Main test suite
-  void test(void) { TEST(fogtypeperiods); }
+  void test(void)
+  {
+    TEST(fogtypeperiods);
+    TEST(marinefog);
+  }
 
 };  // class tests
 

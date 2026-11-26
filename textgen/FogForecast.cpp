@@ -1073,7 +1073,9 @@ FogInfo FogForecast::fogInfo(const WeatherPeriod& thePeriod) const
 
     if (theParameters.theArea.isMarine() || theParameters.theArea.isIsland())
     {
-      ret = fogInfo(thePeriod, theInlandFogType, EMPTY_STRING);
+      // An area completely inside the coastal zone has coastal data only
+      const bool hasInland = (theParameters.theForecastArea & INLAND_AREA) != 0;
+      ret = fogInfo(thePeriod, hasInland ? theInlandFogType : theCoastalFogType, EMPTY_STRING);
     }
     else
     {
@@ -1125,7 +1127,10 @@ Sentence FogForecast::fogSentence(const WeatherPeriod& thePeriod) const
 
     if (theParameters.theArea.isMarine() || theParameters.theArea.isIsland())
     {
-      sentence << fogSentence(thePeriod, theInlandFogType, EMPTY_STRING);
+      // An area completely inside the coastal zone has coastal data only
+      const bool hasInland = (theParameters.theForecastArea & INLAND_AREA) != 0;
+      sentence << fogSentence(
+          thePeriod, hasInland ? theInlandFogType : theCoastalFogType, EMPTY_STRING);
     }
     else
     {
