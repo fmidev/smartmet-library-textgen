@@ -24,14 +24,17 @@ void create(void)
   std::shared_ptr<Dictionary> dict3(DictionaryFactory::create("file"));
 
   // Should throw
+  bool thrown = false;
   try
   {
     std::shared_ptr<Dictionary> dict4(DictionaryFactory::create("foobar"));
-    TEST_FAILED("create(foobar) should have thrown");
   }
   catch (...)
   {
+    thrown = true;
   }
+  if (!thrown)
+    TEST_FAILED("create(foobar) should have thrown");
 
   TEST_PASSED();
 }
