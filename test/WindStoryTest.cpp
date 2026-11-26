@@ -824,6 +824,22 @@ void wind_anomaly_named_day()
     REQUIRE(story, "en", fun, "It is windy on Tuesday.");
   }
 
+  // Very windy on the coast and almost as windy inland
+
+  windspeed("9,0", "10,0");
+  {
+    WindStory story(time1, sources, WeatherArea("25,60"), period, "wd");
+    REQUIRE(story, "fi", fun, "Tiistaina on hyvin tuulista.");
+  }
+  {
+    WindStory story(time1, sources, WeatherArea("25,60"), period, "wd");
+    REQUIRE(story, "sv", fun, "På tisdag är det mycket blåsigt.");
+  }
+  {
+    WindStory story(time1, sources, WeatherArea("25,60"), period, "wd");
+    REQUIRE(story, "en", fun, "It is very windy on Tuesday.");
+  }
+
   TEST_PASSED();
 }
 

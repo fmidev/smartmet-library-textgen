@@ -97,7 +97,6 @@ constexpr double TUULI_VIILENTAA_SAATA_UPPER_LIMIT = 15.0;
 
 constexpr const char* SAA_ON_TUULINEN_PHRASE = "saa on tuulinen";
 constexpr const char* SAA_ON_HYVIN_TUULINEN_PHRASE = "saa on hyvin tuulinen";
-constexpr const char* HYVIN_TUULINEN_PHRASE = "hyvin tuulinen";
 constexpr const char* HYVIN_TUULISTA_PHRASE = "hyvin tuulista";
 constexpr const char* TUULISTA_WORD = "tuulista";
 constexpr const char* SISAMAASSA_WORD = "sisamaassa";
@@ -977,7 +976,7 @@ Sentence cws_coast_morning_extreme_afternoon_extreme(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 || windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else
       emit_coastal_windy_sentence(s, specifiedDayEmpty, specifiedDay, HYVIN_TUULISTA_PHRASE);
     return s;
@@ -1004,7 +1003,7 @@ Sentence cws_coast_morning_extreme_afternoon_windy(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 && windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else if (windspeedMorningInland >= wl - 0.5 || windspeedAfternoonInland >= wl - 0.5)
       emit_windy_sentence(
           s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1036,10 +1035,10 @@ Sentence cws_coast_morning_extreme_afternoon_calm(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 && windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else if (windspeedMorningInland >= ewl - 1.0)
       s << ILTAPAIVALLA_ON_TUULISTA_COMPOSITE_PHRASE
-        << parse_weekday_phrase(dayNumber, aamupaivalla) << HYVIN_TUULINEN_PHRASE;
+        << parse_weekday_phrase(dayNumber, aamupaivalla) << HYVIN_TUULISTA_PHRASE;
     else
       s << ILTAPAIVALLA_RANNIKOLLA_ON_TUULISTA_COMPOSITE_PHRASE
         << parse_weekday_phrase(dayNumber, aamupaivalla) << RANNIKOLLA_WORD
@@ -1109,7 +1108,7 @@ Sentence cws_coast_morning_windy_afternoon_extreme(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 || windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else if (windspeedMorningInland >= wl - 0.5 || windspeedAfternoonInland >= wl - 0.5)
       emit_windy_sentence(
           s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1140,7 +1139,7 @@ Sentence cws_coast_morning_windy_afternoon_windy(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 && windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else if (windspeedMorningInland >= wl - 0.5 || windspeedAfternoonInland >= wl - 0.5)
       emit_windy_sentence(
           s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1170,7 +1169,7 @@ Sentence cws_coast_morning_windy_afternoon_calm(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 && windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else if (windspeedMorningInland >= wl - 0.5 && windspeedAfternoonInland >= wl - 0.5)
       emit_windy_sentence(
           s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1250,10 +1249,10 @@ Sentence cws_coast_morning_calm_afternoon_extreme(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 && windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else if (windspeedAfternoonInland >= ewl - 1.0)
       s << ILTAPAIVALLA_ON_TUULISTA_COMPOSITE_PHRASE
-        << parse_weekday_phrase(dayNumber, iltapaivalla) << HYVIN_TUULINEN_PHRASE;
+        << parse_weekday_phrase(dayNumber, iltapaivalla) << HYVIN_TUULISTA_PHRASE;
     else if (windspeedMorningInland >= wl - 0.5 && windspeedAfternoonInland >= wl - 0.5)
       emit_windy_sentence(
           s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1286,7 +1285,7 @@ Sentence cws_coast_morning_calm_afternoon_windy(int windspeedMorningInland,
     Sentence s;
     if (windspeedMorningInland >= ewl - 1.0 && windspeedAfternoonInland >= ewl - 1.0)
       emit_windy_sentence(
-          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULINEN_PHRASE);
+          s, specifiedDayEmpty, specifiedDay, SAA_ON_HYVIN_TUULINEN_PHRASE, HYVIN_TUULISTA_PHRASE);
     else if (windspeedMorningInland >= wl - 0.5 && windspeedAfternoonInland >= wl - 0.5)
       emit_windy_sentence(
           s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1432,7 +1431,7 @@ Sentence cws_both_morning_only(int windspeedMorningInland,
                             specifiedDayEmpty,
                             specifiedDay,
                             SAA_ON_HYVIN_TUULINEN_PHRASE,
-                            HYVIN_TUULINEN_PHRASE);
+                            HYVIN_TUULISTA_PHRASE);
       else
         emit_coastal_windy_sentence(s, specifiedDayEmpty, specifiedDay, HYVIN_TUULISTA_PHRASE);
     }
@@ -1443,7 +1442,7 @@ Sentence cws_both_morning_only(int windspeedMorningInland,
                             specifiedDayEmpty,
                             specifiedDay,
                             SAA_ON_HYVIN_TUULINEN_PHRASE,
-                            HYVIN_TUULINEN_PHRASE);
+                            HYVIN_TUULISTA_PHRASE);
       else if (windspeedMorningInland >= wl - 0.5)
         emit_windy_sentence(
             s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1457,7 +1456,7 @@ Sentence cws_both_morning_only(int windspeedMorningInland,
                             specifiedDayEmpty,
                             specifiedDay,
                             SAA_ON_HYVIN_TUULINEN_PHRASE,
-                            HYVIN_TUULINEN_PHRASE);
+                            HYVIN_TUULISTA_PHRASE);
       else if (windspeedMorningInland >= wl - 0.5)
         emit_windy_sentence(
             s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1490,7 +1489,7 @@ Sentence cws_both_afternoon_only(int windspeedAfternoonInland,
                             specifiedDayEmpty,
                             specifiedDay,
                             SAA_ON_HYVIN_TUULINEN_PHRASE,
-                            HYVIN_TUULINEN_PHRASE);
+                            HYVIN_TUULISTA_PHRASE);
       else
         emit_coastal_windy_sentence(s, specifiedDayEmpty, specifiedDay, HYVIN_TUULISTA_PHRASE);
     }
@@ -1501,7 +1500,7 @@ Sentence cws_both_afternoon_only(int windspeedAfternoonInland,
                             specifiedDayEmpty,
                             specifiedDay,
                             SAA_ON_HYVIN_TUULINEN_PHRASE,
-                            HYVIN_TUULINEN_PHRASE);
+                            HYVIN_TUULISTA_PHRASE);
       else if (windspeedAfternoonInland >= wl - 0.5)
         emit_windy_sentence(
             s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
@@ -1515,7 +1514,7 @@ Sentence cws_both_afternoon_only(int windspeedAfternoonInland,
                             specifiedDayEmpty,
                             specifiedDay,
                             SAA_ON_HYVIN_TUULINEN_PHRASE,
-                            HYVIN_TUULINEN_PHRASE);
+                            HYVIN_TUULISTA_PHRASE);
       else if (windspeedAfternoonInland >= wl - 0.5)
         emit_windy_sentence(
             s, specifiedDayEmpty, specifiedDay, SAA_ON_TUULINEN_PHRASE, TUULISTA_WORD);
