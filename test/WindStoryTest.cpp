@@ -9,10 +9,13 @@
 #include "WindStory.h"
 #include <boost/locale.hpp>
 #include <calculator/AnalysisSources.h>
+#include <calculator/RegularMaskSource.h>
 #include <calculator/Settings.h>
 #include <calculator/TextGenPosixTime.h>
+#include <calculator/UserWeatherSource.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
+#include <newbase/NFmiQueryData.h>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
 #include <iostream>
@@ -922,6 +925,41 @@ void wind_anomaly_windchill()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the morning and afternoon windiness of WindStory::anomaly() on real data
+ *
+ * The afternoon is 12-18, so a windy morning and a calmer afternoon are told apart
+ */
+// ----------------------------------------------------------------------
+
+void wind_anomaly_afternoon()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
+  weathersource->insert("data", std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd"));
+  sources.setWeatherSource(weathersource);
+  sources.setMaskSource(std::make_shared<RegularMaskSource>());
+
+  Settings::set("textgen::default_forecast", "data");
+  Settings::set("wn::day::starthour", "6");
+  Settings::set("wn::day::endhour", "18");
+
+  const string fun = "wind_anomaly";
+  const WeatherArea area("22,61");
+  const TextGenPosixTime time1(2003, 8, 14, 6, 0);
+  const TextGenPosixTime time2(2003, 8, 14, 18, 0);
+  const WeatherPeriod period(time1, time2);
+  WindStory story(time1, sources, area, period, "wn");
+
+  string result;
+  REQUIRE(story, "fi", fun, "Aamupäivällä on tuulista.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test the mean speed of WindStory::daily_ranges() for three similar days
  */
 // ----------------------------------------------------------------------
@@ -1067,6 +1105,7 @@ class tests : public tframe::tests
     TEST(wind_anomaly_named_day);
     TEST(wind_daily_ranges_mean);
     TEST(wind_anomaly_windchill);
+    TEST(wind_anomaly_afternoon);
     TEST(wind_simple_overview);
     TEST(wind_overview);
     TEST(wind_range);
