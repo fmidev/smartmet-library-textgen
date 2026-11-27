@@ -5,13 +5,16 @@
  */
 // ======================================================================
 
+#include "Delimiter.h"
 #include "MessageLogger.h"
+#include "NightAndDayPeriodGenerator.h"
 #include "Paragraph.h"
+#include "PeriodPhraseFactory.h"
 #include "RoadStory.h"
 #include "Sentence.h"
 #include "TemperatureStoryTools.h"
+#include "WeatherForecast.h"
 #include <calculator/GridForecaster.h>
-#include <calculator/HourPeriodGenerator.h>
 #include <calculator/Settings.h>
 #include <calculator/TextGenPosixTime.h>
 #include <calculator/WeatherFunction.h>
@@ -54,7 +57,8 @@ Paragraph RoadStory::shortrange() const
 
     Paragraph paragraph;
 
-    HourPeriodGenerator generator(itsPeriod, itsVar);
+    // the day and night periods as documented
+    NightAndDayPeriodGenerator generator(itsPeriod, itsVar);
 
     GridForecaster forecaster;
 
@@ -68,6 +72,12 @@ Paragraph RoadStory::shortrange() const
       WeatherPeriod period = generator.period(p);
 
       const bool isday = (period.localEndTime().GetHour() >= period.localStartTime().GetHour());
+
+      // Increase the day/night counters
+      if (isday)
+        day++;
+      else
+        night++;
 
       const string periodstr =
           (isday ? "day" + std::to_string(day) : "night" + std::to_string(night));
@@ -102,6 +112,28 @@ Paragraph RoadStory::shortrange() const
       const int tmin = static_cast<int>(round(minresult.value()));
       const int tmax = static_cast<int>(round(maxresult.value()));
       const int tmean = static_cast<int>(round(meanresult.value()));
+
+      // "Tienpintalampotila on iltapaivalla -1...+1 astetta, yolla -3...-1 astetta,
+      // huomenna paivalla ..."
+      if (p == 1)
+      {
+        sentence << "tienpintalampotila"
+                 << "on";
+        std::string phrase =
+            get_time_phrase_from_id(get_part_of_the_day_id_large(period), itsVar, false);
+        if (phrase.empty())
+          phrase = (isday ? PAIVALLA_WORD : YOLLA_WORD);
+        sentence << phrase;
+      }
+      else
+      {
+        sentence << Delimiter(",");
+        if (isday)
+          sentence << PeriodPhraseFactory::create("today", itsVar, itsForecastTime, period)
+                   << PAIVALLA_WORD;
+        else
+          sentence << YOLLA_WORD;
+      }
 
       sentence << TemperatureStoryTools::temperature_sentence(
           tmin, tmean, tmax, mininterval, interval_zero, rangeseparator);

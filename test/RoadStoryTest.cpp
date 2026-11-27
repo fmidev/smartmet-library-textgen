@@ -59,6 +59,65 @@ void roadtemperature_daynightranges()
 }
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test RoadStory::shortrange()
+ */
+// ----------------------------------------------------------------------
+
+void roadtemperature_shortrange()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  WeatherArea area("25,60");
+
+  const string fun = "roadtemperature_shortrange";
+
+  // From Monday noon to Tuesday 18:00: afternoon, night and the next day
+  TextGenPosixTime time1(2003, 6, 2, 12, 0);
+  TextGenPosixTime time2(2003, 6, 3, 18, 0);
+  WeatherPeriod period(time1, time2);
+  RoadStory story(time1, sources, area, period, "shortrange");
+
+  string result;
+
+  Settings::set("shortrange::day::starthour", "6");
+  Settings::set("shortrange::day::maxstarthour", "12");
+  Settings::set("shortrange::day::endhour", "18");
+  Settings::set("shortrange::night::starthour", "18");
+  Settings::set("shortrange::night::endhour", "6");
+
+  auto setperiod = [](const string& name, const string& min, const string& mean, const string& max)
+  {
+    Settings::set("shortrange::fake::" + name + "::minimum", min);
+    Settings::set("shortrange::fake::" + name + "::mean", mean);
+    Settings::set("shortrange::fake::" + name + "::maximum", max);
+  };
+
+  setperiod("day1", "-1,0", "0,0", "1,0");
+  setperiod("night1", "-3,0", "-2,0", "-1,0");
+  setperiod("day2", "2,0", "3,0", "4,0");
+
+  REQUIRE(story,
+          "fi",
+          fun,
+          "Tienpintalämpötila on iltapäivällä -1...+1°C, yöllä -1...-3°C, huomenna päivällä "
+          "2...4°C.");
+  REQUIRE(story,
+          "sv",
+          fun,
+          "Vägtemperaturen är på eftermiddagen -1...+1°C, i natt -1...-3°C, i morgon på dagen "
+          "2...4°C.");
+  REQUIRE(story,
+          "en",
+          fun,
+          "The road temperature is in the afternoon -1...+1°C, at night -1...-3°C, tomorrow "
+          "during the day 2...4°C.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test RoadStory::condition_overview()
  */
 // ----------------------------------------------------------------------
@@ -306,6 +365,7 @@ class tests : public tframe::tests
   void test(void)
   {
     TEST(roadtemperature_daynightranges);
+    TEST(roadtemperature_shortrange);
     TEST(roadcondition_overview);
     TEST(roadwarning_overview);
     TEST(roadwarning_secondary);
