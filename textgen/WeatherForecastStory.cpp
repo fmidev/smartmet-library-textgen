@@ -558,7 +558,8 @@ void WeatherForecastStory::processPrecipitationItem(WeatherForecastStoryItem* it
           precipitationExtent >= IN_MANY_PLACES_UPPER_LIMIT)
         stats.precipitationAndFogPeriodLength += precipitationHours;
       stats.precipitationPeriodLength += precipitationHours;
-      stats.snowPrecipitationFormInvolved = (precipitationItem->precipitationForm() & SNOW_FORM);
+      stats.snowPrecipitationFormInvolved |=
+          ((precipitationItem->precipitationForm() & SNOW_FORM) != 0);
       theLogger << "Precipitation period: " << as_string(precipitationItem->thePeriod) << " -> "
                 << as_string(precipitationSentence) << '\n';
     }
