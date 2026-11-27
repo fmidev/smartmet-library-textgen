@@ -2149,15 +2149,6 @@ bool WindForecast::processOneDirectionChange(
                          << as_string(windDirectionInfo.period) << " ("
                          << wind_direction_string(windDirectionInfo.id) << ")\n";
 
-    if ((windDirectionInfo.id == VAIHTELEVA && directionPeriodLen < 2) ||
-        (windDirectionInfo.id != VAIHTELEVA && directionPeriodLen < 3))
-    {
-      theParameters.theLog << "Period " << as_string(windDirectionPeriod) << "("
-                           << wind_direction_string(windDirectionInfo.id) << ") shorter than "
-                           << directionPeriodLen << " hours -> skip it.\n";
-      return true;
-    }
-
     if (windDirectionPeriod.localStartTime() > windSpeedChangePeriod.localEndTime())
     {
       theParameters.theLog << "Direction changes after wind speed change ends "
