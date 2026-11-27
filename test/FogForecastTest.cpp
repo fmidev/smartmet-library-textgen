@@ -127,7 +127,9 @@ void fogtypeperiods()
  */
 // ----------------------------------------------------------------------
 
-TextGen::fog_type_id fog_type(const string& theAreaName, unsigned short theForecastArea)
+TextGen::fog_type_id fog_type(const string& theAreaName,
+                              unsigned short theForecastArea,
+                              unsigned short theFoggyArea = 0xFFFF)
 {
   using namespace TextGen;
 
@@ -152,14 +154,15 @@ TextGen::fog_type_id fog_type(const string& theAreaName, unsigned short theForec
     auto moderate = std::make_shared<weather_result_data_item_vector>();
     auto dense = std::make_shared<weather_result_data_item_vector>();
 
-    // No fog during the first hour, then fog everywhere
+    // No fog during the first hour, then fog everywhere in the foggy parts
+    const bool foggy = (theFoggyArea & id) != 0;
     for (int i = 0; i < 36; i++)
     {
       TextGenPosixTime t(starttime);
       t.ChangeByHours(i + 1);
       const WeatherPeriod hour(t, t);
       moderate->push_back(
-          std::make_shared<WeatherResultDataItem>(hour, WeatherResult(i == 0 ? 0 : 100, 0), AAMU));
+          std::make_shared<WeatherResultDataItem>(hour, WeatherResult(i == 0 || !foggy ? 0 : 100, 0), AAMU));
       dense->push_back(std::make_shared<WeatherResultDataItem>(hour, WeatherResult(0, 0), AAMU));
     }
 
@@ -201,6 +204,16 @@ void marinefog()
     TEST_FAILED("Fog in a sea area outside the coastal zone should be reported");
   if (fog_type("sea", AreaTools::COASTAL_AREA) != FOG)
     TEST_FAILED("Fog in a sea area inside the coastal zone should be reported");
+
+  // A sea area with both: the foggier part counts
+
+  const unsigned short both = AreaTools::INLAND_AREA | AreaTools::COASTAL_AREA;
+  if (fog_type("sea", both, AreaTools::INLAND_AREA) != FOG)
+    TEST_FAILED("Fog on the open sea of a sea area should be reported");
+  if (fog_type("sea", both, AreaTools::COASTAL_AREA) != FOG)
+    TEST_FAILED("Fog in the coastal zone of a sea area should be reported");
+  if (fog_type("sea", both, 0) != NO_FOG)
+    TEST_FAILED("A sea area without fog should have no fog");
 
   TEST_PASSED();
 }

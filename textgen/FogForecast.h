@@ -56,6 +56,7 @@ class FogForecast
   void printOutFogData(std::ostream& theOutput) const;
 
  private:
+  const fog_type_period_vector& seaFogTypePeriods(const WeatherPeriod& thePeriod) const;
   void findOutFogTypePeriods(const fog_period_vector& theFogPeriods,
                              fog_type_period_vector& theFogTypePeriods) const;
   static void findOutFogPeriods(const weather_result_data_item_vector* theModerateFogData,

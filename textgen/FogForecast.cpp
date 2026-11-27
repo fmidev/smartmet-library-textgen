@@ -1065,6 +1065,47 @@ FogInfo FogForecast::fogInfo(const WeatherPeriod& thePeriod,
   }
 }
 
+// The fog periods of a sea or island area: the open sea points are in the inland data and the
+// points of the coastal zone in the coastal data. When the area has both, the part with more
+// fog during the period is used.
+const fog_type_period_vector& FogForecast::seaFogTypePeriods(const WeatherPeriod& thePeriod) const
+{
+  try
+  {
+    const bool hasInland = (theParameters.theForecastArea & INLAND_AREA) != 0;
+    const bool hasCoast = (theParameters.theForecastArea & COASTAL_AREA) != 0;
+    if (!hasInland)
+      return theCoastalFogType;
+    if (!hasCoast)
+      return theInlandFogType;
+
+    // fog extent times the hours the fog period overlaps the period
+    auto fogAmount = [&thePeriod](const fog_period_vector& theFogPeriods)
+    {
+      float sum = 0;
+      for (const auto& fogPeriod : theFogPeriods)
+      {
+        TextGenPosixTime startTime = std::max(fogPeriod.first.localStartTime(),
+                                              thePeriod.localStartTime());
+        TextGenPosixTime endTime = std::min(fogPeriod.first.localEndTime(), thePeriod.localEndTime());
+        if (endTime < startTime)
+          continue;
+        sum += (fogPeriod.second.theModerateFogExtent + fogPeriod.second.theDenseFogExtent) *
+               static_cast<float>(endTime.DifferenceInHours(startTime) + 1);
+      }
+      return sum;
+    };
+
+    if (fogAmount(theCoastalFog) > fogAmount(theInlandFog))
+      return theCoastalFogType;
+    return theInlandFogType;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed");
+  }
+}
+
 FogInfo FogForecast::fogInfo(const WeatherPeriod& thePeriod) const
 {
   try
@@ -1073,9 +1114,7 @@ FogInfo FogForecast::fogInfo(const WeatherPeriod& thePeriod) const
 
     if (theParameters.theArea.isMarine() || theParameters.theArea.isIsland())
     {
-      // An area completely inside the coastal zone has coastal data only
-      const bool hasInland = (theParameters.theForecastArea & INLAND_AREA) != 0;
-      ret = fogInfo(thePeriod, hasInland ? theInlandFogType : theCoastalFogType, EMPTY_STRING);
+      ret = fogInfo(thePeriod, seaFogTypePeriods(thePeriod), EMPTY_STRING);
     }
     else
     {
@@ -1127,10 +1166,7 @@ Sentence FogForecast::fogSentence(const WeatherPeriod& thePeriod) const
 
     if (theParameters.theArea.isMarine() || theParameters.theArea.isIsland())
     {
-      // An area completely inside the coastal zone has coastal data only
-      const bool hasInland = (theParameters.theForecastArea & INLAND_AREA) != 0;
-      sentence << fogSentence(
-          thePeriod, hasInland ? theInlandFogType : theCoastalFogType, EMPTY_STRING);
+      sentence << fogSentence(thePeriod, seaFogTypePeriods(thePeriod), EMPTY_STRING);
     }
     else
     {
