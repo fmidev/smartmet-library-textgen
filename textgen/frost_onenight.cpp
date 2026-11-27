@@ -509,7 +509,7 @@ bool growing_season_going_on(const WeatherArea& theArea,
   if (growingSeasonPercentage != kFloatMissing)
   {
     log << NFmiStringTools::Convert(theLogMessage) << fixed << setprecision(0)
-        << (theArea.isPoint() ? growingSeasonPercentage * 100.0 : growingSeasonPercentage) << '\n';
+        << growingSeasonPercentage << '\n';
   }
   const int notBeforeDate = Settings::optional_int(theVariable + "::not_before_date", 0);
   const int notAfterDate = Settings::optional_int(theVariable + "::not_after_date", 0);

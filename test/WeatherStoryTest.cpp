@@ -422,6 +422,45 @@ void weather_forecast_point()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test WeatherStory::overview() for a point
+ *
+ * It rains at a point or it does not: there is no rain "in some places". The share of
+ * the area with rain used to be the rain amount in millimetres for a point.
+ */
+// ----------------------------------------------------------------------
+
+void weather_overview_point()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
+  weathersource->insert("data", std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd"));
+  sources.setWeatherSource(weathersource);
+  sources.setMaskSource(std::make_shared<RegularMaskSource>());
+
+  Settings::set("textgen::default_forecast", "data");
+  Settings::set("textgen::precipitation_forecast", "data");
+
+  Settings::set("point_overview::day::starthour", "6");
+  Settings::set("point_overview::day::endhour", "18");
+  Settings::set("point_overview::night::starthour", "18");
+  Settings::set("point_overview::night::endhour", "6");
+
+  const TextGenPosixTime time1(2003, 8, 14, 6, 0);
+  const TextGenPosixTime time2(2003, 8, 15, 6, 0);
+  const WeatherPeriod period(time1, time2);
+
+  const WeatherArea area("25,60.3");
+  WeatherStory story(time1, sources, area, period, "point_overview");
+  require(story, "fi", "weather_overview", "Pilvistä tai puolipilvistä, iltapäivällä sadetta.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -438,6 +477,7 @@ class tests : public tframe::tests
     TEST(thunderprobability_simplified);
     TEST(weather_forecast_split);
     TEST(weather_forecast_point);
+    TEST(weather_overview_point);
   }
 
 };  // class tests

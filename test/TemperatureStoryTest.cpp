@@ -10,10 +10,13 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/locale.hpp>
 #include <calculator/AnalysisSources.h>
+#include <calculator/RegularMaskSource.h>
 #include <calculator/Settings.h>
 #include <calculator/TextGenPosixTime.h>
+#include <calculator/UserWeatherSource.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
+#include <newbase/NFmiFastQueryInfo.h>
 #include <newbase/NFmiQueryData.h>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
@@ -12748,6 +12751,91 @@ void temperature_anomaly()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test TemperatureStory::anomaly() and max36hours() for a point
+ *
+ * The share of the area above or below a temperature fractile and the share of the area in
+ * the growing season are all or nothing for a point. The analysis used to return the
+ * temperature at the point as the percentage, so that the anomaly was never reported and the
+ * growing season never begun for a point.
+ */
+// ----------------------------------------------------------------------
+
+void temperature_point()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  // The forecast with 8 degrees higher temperatures to make the weather warmer than usual
+  auto warmdata = std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd", false);
+  {
+    NFmiFastQueryInfo q(warmdata.get());
+    if (!q.Param(kFmiTemperature))
+      TEST_FAILED("No temperature in the test data");
+    for (q.ResetLocation(); q.NextLocation();)
+      for (q.ResetTime(); q.NextTime();)
+        if (q.FloatValue() != kFloatMissing)
+          q.FloatValue(q.FloatValue() + 8);
+  }
+
+  const std::string climatology = "data/tmax_textgen.sqd";
+
+  AnalysisSources sources;
+  std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
+  weathersource->insert("data", std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd"));
+  weathersource->insert("warmdata", warmdata);
+  weathersource->insert(climatology, std::make_shared<NFmiQueryData>(climatology));
+  sources.setWeatherSource(weathersource);
+  sources.setMaskSource(std::make_shared<RegularMaskSource>());
+
+  Settings::set("textgen::tmax_climatology", climatology);
+  Settings::set("textgen::fractiles_climatology", climatology);
+
+  const WeatherArea area("25,60.3");
+
+  for (const char* var : {"point_anomaly", "point_max36"})
+  {
+    const std::string name = var;
+    Settings::set(name + "::day::starthour", "6");
+    Settings::set(name + "::day::endhour", "18");
+    Settings::set(name + "::day::maxstarthour", "6");
+    Settings::set(name + "::day::minendhour", "18");
+    Settings::set(name + "::night::starthour", "18");
+    Settings::set(name + "::night::endhour", "6");
+  }
+
+  // The maximum temperature is above the 88 % fractile at the point
+  {
+    Settings::set("textgen::default_forecast", "warmdata");
+    const TextGenPosixTime time1(2003, 8, 18, 6, 0);
+    const TextGenPosixTime time2(2003, 8, 19, 6, 0);
+    const WeatherPeriod period(time1, time2);
+    TemperatureStory story(time1, sources, area, period, "point_anomaly");
+    require(story, "fi", "temperature_anomaly", "Sää on tavanomaista lämpimämpää.");
+  }
+
+  // The growing season is on outside the summer half of the year when the mean temperature
+  // is above 5 degrees, and the summer phrases are then used
+  {
+    Settings::set("textgen::default_forecast", "data");
+    Settings::set("point_max36::summertime::startdate", "0901");
+    Settings::set("point_max36::summertime::enddate", "0930");
+    const TextGenPosixTime time1(2003, 8, 14, 6, 0);
+    const TextGenPosixTime time2(2003, 8, 15, 6, 0);
+    const WeatherPeriod period(time1, time2);
+    TemperatureStory story(time1, sources, area, period, "point_max36");
+    require(story,
+            "fi",
+            "temperature_max36hours",
+            "Päivän ylin lämpötila on noin 20 astetta, yön alin 15 asteen tuntumassa.");
+  }
+
+  Settings::set("textgen::default_forecast", "");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test the exceptionally mild weather sentence of TemperatureStory::anomaly()
  */
 // ----------------------------------------------------------------------
@@ -12830,6 +12918,7 @@ class tests : public tframe::tests
     TEST(temperature_max36hours_coast_or_inland);
     TEST(temperature_anomaly);
     TEST(temperature_anomaly_mild);
+    TEST(temperature_point);
     TEST(temperature_day);
     TEST(temperature_day_missing);
     TEST(temperature_mean);
