@@ -277,12 +277,12 @@ Sentence rain_phrase(const TextGen::AnalysisSources& theSources,
  * \code
  * ::minrain      = [0-X]    (=0.1)
  * ::places::many = [0-100]  (=90)
- * ::places::some = [0-100]  (=70)
+ * ::places::some = [0-100]  (=50)
  * \endcode
  *
  * That is,
  *  - If percentage >= 90, then use ""
- *  - If percentage >= 70, then use "in many places"
+ *  - If percentage >= 50, then use "in many places"
  *  - Else use "in some places"
  *
  * \param theSources The analysis sources
