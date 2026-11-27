@@ -5,6 +5,7 @@
 #include "UnitFactory.h"
 #include <boost/locale.hpp>
 #include <calculator/Settings.h>
+#include <macgyver/Exception.h>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
 #include <iostream>
@@ -208,6 +209,53 @@ void hectopascal()
   TEST_PASSED();
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test UnitFactory::create(Meters)
+ */
+// ----------------------------------------------------------------------
+
+void meters()
+{
+  using namespace TextGen;
+  using namespace UnitFactory;
+
+  std::shared_ptr<Dictionary> finnish(DictionaryFactory::create("po"));
+  Settings::set("textgen::podictionaries", "../po");
+  finnish->init("fi");
+
+  PlainTextFormatter formatter;
+  formatter.dictionary(finnish);
+
+  std::shared_ptr<Sentence> unit;
+
+  Settings::set("textgen::units::meters::format", "SI");
+  unit = create(Meters, 5);
+  if (unit->realize(formatter) != "5m.")
+    TEST_FAILED("create() failed to realize 5m., got: " + unit->realize(formatter));
+
+  // The dictionaries have no meter phrases, so the phrase format is refused when the unit is
+  // created instead of failing when the text is realized
+  Settings::set("textgen::units::meters::format", "phrase");
+  for (int value : {0, 1, 5})
+  {
+    string message;
+    try
+    {
+      create(Meters, value);
+    }
+    catch (const Fmi::Exception& e)
+    {
+      message = e.getFirstException()->getWhat();
+    }
+    if (message.find("Format 'phrase' is not supported") == string::npos)
+      TEST_FAILED("create() did not refuse the phrase format for meters");
+  }
+  Settings::set("textgen::units::meters::format", "SI");
+
+  TEST_PASSED();
+}
+
 //! The actual test driver
 class tests : public tframe::tests
 {
@@ -221,6 +269,7 @@ class tests : public tframe::tests
     TEST(millimeters);
     TEST(percent);
     TEST(hectopascal);
+    TEST(meters);
   }
 
 };  // class tests

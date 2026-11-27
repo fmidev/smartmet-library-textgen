@@ -52,7 +52,7 @@
  * <tr>
  * <td>Meters</td>
  * <td>textgen::units::meters::format</td>
- * <td>phrase/SI/none</td>
+ * <td>SI/none (phrase is an error: the dictionaries have no meter phrases)</td>
  * </tr>
  * </table>
  */
@@ -404,6 +404,22 @@ std::shared_ptr<TextGen::Sentence> millimeters(int value, bool withoutNumber = f
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief The error for the phrase format of meters
+ *
+ * The dictionaries have no phrases for meters ("metria", "metri"...), so
+ * the phrase format would fail only when the text is realized.
+ */
+// ----------------------------------------------------------------------
+
+Fmi::Exception meters_phrase_error(const string& var)
+{
+  return Fmi::Exception(BCP,
+                        "Format 'phrase' is not supported in variable " + var +
+                            ": the dictionaries have no phrases for meters, use 'SI' or 'none'");
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Return the Meters sentence
  *
  * \return The sentence
@@ -424,7 +440,7 @@ std::shared_ptr<TextGen::Sentence> meters()
     if (opt == "SI")
       *sentence << Delimiter("m");
     else if (opt == "phrase")
-      *sentence << "metria";
+      throw meters_phrase_error(var);
     else if (opt == "none")
       ;
     else
@@ -466,28 +482,7 @@ std::shared_ptr<TextGen::Sentence> meters(int value, bool withoutNumber = false)
         *sentence << TextGen::Integer(value) << Delimiter("m");
     }
     else if (opt == "phrase")
-    {
-      if (withoutNumber)
-      {
-        if (value == 1)
-          *sentence << "metri";
-        else if (abs(value) % 10 == 1 && abs(value) != 11)
-          *sentence << "metri (mod 10=1)";
-        else
-          *sentence << "metria";  // including 0 m
-      }
-      else
-      {
-        if (value == 0)
-          *sentence << "0 metria";
-        else if (value == 1)
-          *sentence << "1 metri";
-        else if (abs(value) % 10 == 1 && abs(value) != 11)
-          *sentence << TextGen::Integer(value) << "metria (mod 10=1)";
-        else
-          *sentence << TextGen::Integer(value) << "metria";
-      }
-    }
+      throw meters_phrase_error(var);
     else if (opt == "none")
       ;
     else
