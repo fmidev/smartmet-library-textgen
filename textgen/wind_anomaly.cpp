@@ -1965,8 +1965,16 @@ windchill_context select_windchill_context_both(const wind_anomaly_params& p)
 {
   try
   {
+    // The colder of the coast and the inland, so that the extreme limits are reached
+    // whichever part is colder
+    auto inlandIsColder = [](const WeatherResult& inland, const WeatherResult& coast)
+    {
+      return inland.value() != kFloatMissing &&
+             (coast.value() == kFloatMissing || inland.value() <= coast.value());
+    };
+
     windchill_context ctx;
-    if (p.theWindchillInlandMorningMean.value() != kFloatMissing)
+    if (inlandIsColder(p.theWindchillInlandMorningMean, p.theWindchillCoastalMorningMean))
     {
       ctx.morningMean = p.theWindchillInlandMorningMean;
       ctx.areaMorning = INLAND_AREA;
@@ -1981,7 +1989,7 @@ windchill_context select_windchill_context_both(const wind_anomaly_params& p)
           abs(p.theTemperatureCoastalMorningMean.value() - ctx.morningMean.value());
     }
 
-    if (p.theWindchillInlandAfternoonMean.value() > p.theWindchillCoastalAfternoonMean.value())
+    if (inlandIsColder(p.theWindchillInlandAfternoonMean, p.theWindchillCoastalAfternoonMean))
     {
       ctx.afternoonMean = p.theWindchillInlandAfternoonMean;
       ctx.areaAfternoon = INLAND_AREA;

@@ -925,6 +925,68 @@ void wind_anomaly_windchill()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test that WindStory::anomaly() uses the colder of the coast and inland wind chill
+ */
+// ----------------------------------------------------------------------
+
+void wind_anomaly_windchill_coast()
+{
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  const WeatherArea area("25,60");
+
+  const string fun = "wind_anomaly";
+
+  // A winter day
+  const TextGenPosixTime time1(2009, 1, 15, 6, 0);
+  const TextGenPosixTime time2(2009, 1, 15, 18, 0);
+  const WeatherPeriod period(time1, time2);
+  WindStory story(time1, sources, area, period, "wc");
+
+  string result;
+
+  Settings::set("wc::day::starthour", "6");
+  Settings::set("wc::day::endhour", "18");
+
+  // Half of the area is coast, weak wind and a temperature of -25 degrees everywhere
+
+  Settings::set("wc::fake::area_percentage", "50.0");
+
+  for (const string part : {"morning", "afternoon"})
+    for (const string stat : {"min", "max", "mean"})
+    {
+      for (const string where : {"area", "inland", "coast"})
+        Settings::set("wc::fake::temperature::" + part + "::" + where + "::" + stat, "-25,0");
+      Settings::set("wc::fake::windspeed::" + part + "::inland::" + stat, "3,0");
+      Settings::set("wc::fake::windspeed::" + part + "::coast::" + stat, "3,0");
+    }
+
+  auto windchill = [](const string& part, const string& where, const string& value)
+  {
+    for (const string stat : {"min", "max", "mean"})
+      Settings::set("wc::fake::windchill::" + part + "::" + where + "::" + stat, value);
+  };
+
+  // Extreme wind chill inland in the afternoon, milder on the coast
+  windchill("morning", "inland", "-30,0");
+  windchill("morning", "coast", "-30,0");
+  windchill("afternoon", "inland", "-40,0");
+  windchill("afternoon", "coast", "-28,0");
+  REQUIRE(story, "fi", fun, "Iltapäivällä sisämaassa pakkanen on erittäin purevaa.");
+
+  // Extreme wind chill on the coast in the morning, milder inland
+  windchill("morning", "inland", "-30,0");
+  windchill("morning", "coast", "-40,0");
+  windchill("afternoon", "inland", "-30,0");
+  windchill("afternoon", "coast", "-30,0");
+  REQUIRE(story, "fi", fun, "Aamupäivällä rannikolla pakkanen on erittäin purevaa.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test the morning and afternoon windiness of WindStory::anomaly() on real data
  *
  * The afternoon is 12-18, so a windy morning and a calmer afternoon are told apart
@@ -1105,6 +1167,7 @@ class tests : public tframe::tests
     TEST(wind_anomaly_named_day);
     TEST(wind_daily_ranges_mean);
     TEST(wind_anomaly_windchill);
+    TEST(wind_anomaly_windchill_coast);
     TEST(wind_anomaly_afternoon);
     TEST(wind_simple_overview);
     TEST(wind_overview);
