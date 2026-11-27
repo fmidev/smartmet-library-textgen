@@ -121,7 +121,7 @@ void cloudinesssentence()
   // Cloudy on the coast and clear inland: each area is named once
 
   result = cloudiness_sentence(100, 2, "huomenna", "fi");
-  expected = "Huomenna rannikolla sää on pilvinen, huomenna sisämaassa sää on selkeä.";
+  expected = "Huomenna rannikolla sää on pilvinen, sisämaassa selkeä.";
   if (result != expected)
     TEST_FAILED("Cloudy coast, clear inland: got '" + result + "', expected '" + expected + "'");
 
@@ -132,11 +132,15 @@ void cloudinesssentence()
                 "', expected '" + expected + "'");
 
   result = cloudiness_sentence(2, 100, "huomenna", "en");
-  expected =
-      "Tomorrow the weather is clear on the coastal area, tomorrow the weather is cloudy "
-      "inlands.";
+  expected = "Tomorrow the weather is clear on the coastal area, inlands cloudy.";
   if (result != expected)
     TEST_FAILED("Clear coast, cloudy inland: got '" + result + "', expected '" + expected + "'");
+
+  result = cloudiness_sentence(100, 2, "huomenna", "sv");
+  expected = "I morgon är vädret molnigt vid kusten, i inlandet klart.";
+  if (result != expected)
+    TEST_FAILED("Cloudy coast, clear inland in Swedish: got '" + result + "', expected '" +
+                expected + "'");
 
   TEST_PASSED();
 }

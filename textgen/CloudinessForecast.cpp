@@ -974,8 +974,18 @@ Sentence CloudinessForecast::cloudinessSentence(const WeatherPeriod& thePeriod,
         cloudinessSentence << cloudiness_sentence(
             coastalCloudinessId, thePoutainenFlag, thePeriodPhrase, COAST_PHRASE, theShortForm);
         cloudinessSentence << Delimiter(COMMA_PUNCTUATION_MARK);
-        cloudinessSentence << cloudiness_sentence(
-            inlandCloudinessId, thePoutainenFlag, thePeriodPhrase, INLAND_PHRASE, theShortForm);
+        // The period phrase is not repeated: "huomenna rannikolla saa on pilvinen, sisamaassa
+        // selkea". The varying and the dry cloudiness need the full sentence without it.
+        bool fullInlandSentence = (thePoutainenFlag && inlandCloudinessId != SELKEA) ||
+                                  inlandCloudinessId == PUOLIPILVINEN_JA_PILVINEN;
+        if (thePeriodPhrase.empty() || theShortForm)
+          cloudinessSentence << cloudiness_sentence(
+              inlandCloudinessId, thePoutainenFlag, thePeriodPhrase, INLAND_PHRASE, theShortForm);
+        else if (fullInlandSentence)
+          cloudinessSentence << cloudiness_sentence(
+              inlandCloudinessId, thePoutainenFlag, Sentence(), INLAND_PHRASE, theShortForm);
+        else
+          cloudinessSentence << INLAND_PHRASE << cloudiness_sentence(inlandCloudinessId, true);
       }
       else
       {
