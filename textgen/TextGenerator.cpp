@@ -39,6 +39,7 @@
 #include <calculator/TextGenPosixTime.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
+#include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
 #include <newbase/NFmiPoint.h>
 #include <newbase/NFmiStringTools.h>
@@ -89,6 +90,9 @@ Paragraph make_contents(const string& theContents,
 
     for (const auto& content : contents)
     {
+      // A story analyzes the data for its period, usually many times
+      Fmi::check_cancelled();
+
       const string storyvar = theVar + "::story::" + content;
 
       paragraph << StoryTag(storyvar, true);
@@ -354,6 +358,8 @@ Document TextGenerator::generate(const WeatherArea& theArea) const
     Document doc;
     for (const auto& paragraph : paragraphs)
     {
+      Fmi::check_cancelled();
+
       doc << SectionTag("textgen::" + paragraph, true);
 
       const string periodvar = "textgen::" + paragraph + "::period";
@@ -393,6 +399,8 @@ Document TextGenerator::generate(const WeatherArea& theArea) const
 
         for (HourPeriodGenerator::size_type day = 1; day <= generator.size(); day++)
         {
+          Fmi::check_cancelled();
+
           const WeatherPeriod subperiod = generator.period(day);
 
           log << "TextGenerator::generate subperiod: " << subperiod.localStartTime() << " - "
