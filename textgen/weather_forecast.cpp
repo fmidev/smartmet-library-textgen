@@ -385,6 +385,16 @@ void populate_precipitation_time_series(const string& theVariable,
                                 DefaultAcceptor(),
                                 precipitationlimits);
 
+      // A point has no area function: the analysis returns the hourly sum itself, and
+      // the amount in millimetres was used as the percentage. It rains at the point or not.
+      if (theArea.isPoint())
+      {
+        const float amount = (*precipitationExtentHourly)[i]->theResult.value();
+        if (amount != kFloatMissing)
+          (*precipitationExtentHourly)[i]->theResult =
+              WeatherResult(precipitationlimits.accept(amount) ? 100 : 0, 0);
+      }
+
       (*precipitationFormWaterHourly)[i]->theResult =
           theForecaster.analyze(theVariable,
                                 theSources,

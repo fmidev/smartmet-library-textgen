@@ -370,6 +370,56 @@ void weather_forecast_split()
   TEST_PASSED();
 }
 
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test the precipitation of WeatherStory::forecast() for a point
+ *
+ * The extent of the precipitation at a point is all or nothing. The hourly
+ * amount in millimetres used to be taken as the percentage of the area.
+ */
+// ----------------------------------------------------------------------
+
+void weather_forecast_point()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  AnalysisSources sources;
+  std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
+  weathersource->insert("data", std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd"));
+  sources.setWeatherSource(weathersource);
+  sources.setMaskSource(std::make_shared<RegularMaskSource>());
+
+  Settings::set("textgen::default_forecast", "data");
+
+  Settings::set("point::day::starthour", "6");
+  Settings::set("point::day::endhour", "18");
+  Settings::set("point::night::starthour", "18");
+  Settings::set("point::night::endhour", "6");
+
+  const TextGenPosixTime time1(2003, 8, 15, 6, 0);
+  const TextGenPosixTime time2(2003, 8, 16, 6, 0);
+  const WeatherPeriod period(time1, time2);
+
+  // 0.1 - 0.5 mm/h for the whole period: not mostly dry weather
+  {
+    const WeatherArea area("25,60.3");
+    WeatherStory story(time1, sources, area, period, "point");
+    require(story, "fi", "weather_forecast", "Sadekuuroja, ukkosta.");
+  }
+
+  // 0.3 - 1.6 mm/h for the whole period: reported at sea too
+  {
+    const WeatherArea area("20,59");
+    WeatherStory story(time1, sources, area, period, "point");
+    require(story, "fi", "weather_forecast", "Sadetta, ukkosta.");
+    require(story, "fi", "weather_forecast_at_sea", "Sadetta, ukkosta.");
+  }
+
+  TEST_PASSED();
+}
+
 // ----------------------------------------------------------------------
 /*!
  * \brief The actual test driver
@@ -387,6 +437,7 @@ class tests : public tframe::tests
     TEST(thunderprobability);
     TEST(thunderprobability_simplified);
     TEST(weather_forecast_split);
+    TEST(weather_forecast_point);
   }
 
 };  // class tests
