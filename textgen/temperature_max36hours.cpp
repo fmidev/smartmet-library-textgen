@@ -388,6 +388,7 @@ enum processing_order
   DAY1_NIGHT,
   NIGHT_DAY2,
   NIGHT,
+  DAY1_DAY2,  // the night between has no valid values
   UNDEFINED_PROCESSING_ORDER
 };
 
@@ -3558,6 +3559,8 @@ processing_order determine_processing_order(const t36hparams& p)
     return DAY1;
   if (p.theForecastPeriod == NIGHT_PERIOD)
     return NIGHT;
+  if (p.theForecastPeriod == (DAY1_PERIOD | DAY2_PERIOD))
+    return DAY1_DAY2;
   return UNDEFINED_PROCESSING_ORDER;
 }
 
@@ -3663,6 +3666,12 @@ vector<int> build_period_areas(processing_order order, bool sepDay1, bool sepDay
       v.push_back(DELIMITER_DOT);
       push_period_with_sep(v, sepDay2, DAY2_INLAND, DAY2_COASTAL, DAY2_FULL);
     }
+    else if (order == DAY1_DAY2)
+    {
+      push_period_with_sep(v, sepDay1, DAY1_INLAND, DAY1_COASTAL, DAY1_FULL);
+      v.push_back(DELIMITER_DOT);
+      push_period_with_sep(v, sepDay2, DAY2_INLAND, DAY2_COASTAL, DAY2_FULL);
+    }
     else if (order == DAY1)
     {
       push_period_with_sep(v, sepDay1, DAY1_INLAND, DAY1_COASTAL, DAY1_FULL);
@@ -3739,7 +3748,8 @@ void handle_dot_delimiter(t36hparams& p,
     if (p.theSentenceUnderConstruction.empty())
       return;
 
-    if (processingOrder == DAY1_DAY2_NIGHT && i > 0 && periodAreas[i - 1] == DAY1_FULL &&
+    if ((processingOrder == DAY1_DAY2_NIGHT || processingOrder == DAY1_DAY2) && i > 0 &&
+        periodAreas[i - 1] == DAY1_FULL &&
         periodAreas[i + 1] == DAY2_FULL && !p.morningAndAfternoonSeparated(DAY1_PERIOD) &&
         !p.morningAndAfternoonSeparated(DAY2_PERIOD))
     {

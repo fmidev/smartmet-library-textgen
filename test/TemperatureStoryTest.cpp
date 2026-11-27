@@ -12597,6 +12597,72 @@ void temperature_max36hours_coast_or_inland()
   TEST_PASSED();
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief Test TemperatureStory::max36hours() for two days when the night has no values
+ *
+ * The day values are told alone instead of an empty story
+ */
+// ----------------------------------------------------------------------
+
+void temperature_max36hours_no_night()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  // A winter day, the following night and day
+  const TextGenPosixTime time1(2009, 1, 15, 6, 0, 0);
+  const TextGenPosixTime time2(2009, 1, 16, 18, 0, 0);
+  const WeatherPeriod period(time1, time2);
+
+  const AnalysisSources sources;
+  const string fun = "temperature_max36hours";
+  const string var = "nonight";
+
+  Settings::set(var + "::day::starthour", "6");
+  Settings::set(var + "::day::maxstarthour", "11");
+  Settings::set(var + "::day::endhour", "18");
+  Settings::set(var + "::night::starthour", "18");
+  Settings::set(var + "::night::endhour", "6");
+  Settings::set(var + "::fake::fractile02_limit", "2.0");
+  Settings::set(var + "::fake::growing_season_on", "false");
+  Settings::set(var + "::fake::area_percentage", "0.0");
+
+  // Day1 -6...-4 degrees, day2 -12...-10 degrees inland, no values for the night
+  for (const string day : {"day1",
+                           "day1::morning",
+                           "day1::afternoon",
+                           "night",
+                           "day2",
+                           "day2::morning",
+                           "day2::afternoon"})
+  {
+    const bool night = (day == "night");
+    const bool day2 = (day.substr(0, 4) == "day2");
+    for (const string area : {"inland", "area"})
+    {
+      Settings::set(var + "::fake::" + day + "::" + area + "::min",
+                    night ? "32700,0" : (day2 ? "-12,0" : "-6,0"));
+      Settings::set(var + "::fake::" + day + "::" + area + "::max",
+                    night ? "32700,0" : (day2 ? "-10,0" : "-4,0"));
+      Settings::set(var + "::fake::" + day + "::" + area + "::mean",
+                    night ? "32700,0" : (day2 ? "-11,0" : "-5,0"));
+    }
+    for (const string stat : {"min", "max", "mean"})
+      Settings::set(var + "::fake::" + day + "::coast::" + stat, "32700,0");
+  }
+  for (const string stat : {"min", "max", "mean"})
+    Settings::set(var + "::fake::temperature::day_before_day1::afternoon::area::" + stat, "-5,0");
+
+  WeatherArea area("25,60");
+  TemperatureStory story(time1, sources, area, period, var);
+  require(story, "fi", fun, "Päivälämpötila on noin -5 astetta, huomenna -10...-12 astetta.");
+  require(story, "sv", fun, "Dagstemperaturen är cirka -5 grader, i morgon -10...-12 grader.");
+  require(story, "en", fun, "Daily temperature is about -5 degrees, tomorrow -10...-12 degrees.");
+
+  TEST_PASSED();
+}
+
 std::shared_ptr<NFmiQueryData> theQD;
 
 void read_querydata(const std::string& theFilename)
@@ -12916,6 +12982,7 @@ class tests : public tframe::tests
   {
     TEST(temperature_max36hours);
     TEST(temperature_max36hours_coast_or_inland);
+    TEST(temperature_max36hours_no_night);
     TEST(temperature_anomaly);
     TEST(temperature_anomaly_mild);
     TEST(temperature_point);
