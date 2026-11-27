@@ -1652,6 +1652,8 @@ float PrecipitationForecast::getStat(const precipitation_data_vector& theData,
         continue;
       if (i->theObservationTime > theWeatherPeriod.localEndTime())
         break;
+      if (in_dry_gap(i->theObservationTime))
+        continue;
 
       float val = getDataItemValue(*i, theDataId);
       if (val == kFloatMissing)

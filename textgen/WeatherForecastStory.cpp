@@ -326,6 +326,10 @@ void WeatherForecastStory::mergeSuccessiveSeaPrecipitationPeriods(SeaStoryItems&
     if (storyItems.size() <= 1)
       return;
 
+    // Successive precipitation items of the same type and form are reported as one item
+    // covering both and the dry gap between them. The intensity, the extent and the
+    // statistics of the merged item are taken over the precipitation hours only.
+
     unsigned int firstIndex = 0;
     for (unsigned int i = 1; i < storyItems.size(); i++)
     {
@@ -340,21 +344,31 @@ void WeatherForecastStory::mergeSuccessiveSeaPrecipitationPeriods(SeaStoryItems&
             previousItem->theForm == currentItem->theForm)
         {
           storyItems[i].first = MISSING_STORY_PART;
-          float prevLen = get_period_length(previousItem->getStoryItemPeriod());
+          float prevLen = (previousItem->theMergedPrecipitationHours > 0
+                               ? previousItem->theMergedPrecipitationHours
+                               : get_period_length(previousItem->getStoryItemPeriod()));
           float currLen = get_period_length(currentItem->getStoryItemPeriod());
-          previousItem->getStoryItemPeriod() =
+          theLogger << "Merging sea precipitation periods "
+                    << as_string(previousItem->getStoryItemPeriod()) << " and "
+                    << as_string(currentItem->getStoryItemPeriod()) << '\n';
+          previousItem->theDryGaps.emplace_back(previousItem->getStoryItemPeriod().localEndTime(),
+                                                currentItem->getStoryItemPeriod().localStartTime());
+          previousItem->thePeriod =
               WeatherPeriod(previousItem->getStoryItemPeriod().localStartTime(),
                             currentItem->getStoryItemPeriod().localEndTime());
+          previousItem->thePeriodToMergeWith = nullptr;
+          previousItem->theMergedPrecipitationHours = static_cast<unsigned int>(prevLen + currLen);
           previousItem->theIntensity =
               ((previousItem->theIntensity * prevLen) + (currentItem->theIntensity * currLen)) /
               (prevLen + currLen);
           previousItem->theExtent =
               ((previousItem->theExtent * prevLen) + (currentItem->theExtent * currLen)) /
               (prevLen + currLen);
+          continue;
         }
       }
-      else
-        firstIndex = i;
+      // an item of another type or form ends the merging
+      firstIndex = i;
     }
   }
   catch (...)
@@ -517,7 +531,11 @@ void WeatherForecastStory::processPrecipitationItem(WeatherForecastStoryItem* it
     }
 
     Sentence precipitationSentence;
-    precipitationSentence << precipitationItem->getSentence();
+    {
+      // the sentence of merged periods is based on the precipitation hours only
+      DryGapsGuard guard(precipitationItem->theDryGaps);
+      precipitationSentence << precipitationItem->getSentence();
+    }
     theStorySize += precipitationSentence.size();
     theLogger << "Precipitation story item: " << as_string(precipitationItem->getStoryItemPeriod())
               << (precipitationSentence.empty() ? ", empty sentence" : " not empty sentence")
@@ -531,10 +549,15 @@ void WeatherForecastStory::processPrecipitationItem(WeatherForecastStoryItem* it
       if (!stats.inManyPlaces)
         stats.inManyPlaces = (precipitationExtent > theParameters.theInManyPlacesLowerLimit &&
                               precipitationExtent <= theParameters.theInManyPlacesUpperLimit);
+      // a merged item is counted by its precipitation hours, not by the dry gaps
+      const unsigned int precipitationHours =
+          (precipitationItem->theMergedPrecipitationHours > 0
+               ? precipitationItem->theMergedPrecipitationHours
+               : get_period_length(precipitationItem->thePeriod));
       if (precipitationItem->theType == CONTINUOUS &&
           precipitationExtent >= IN_MANY_PLACES_UPPER_LIMIT)
-        stats.precipitationAndFogPeriodLength += get_period_length(precipitationItem->thePeriod);
-      stats.precipitationPeriodLength += get_period_length(precipitationItem->thePeriod);
+        stats.precipitationAndFogPeriodLength += precipitationHours;
+      stats.precipitationPeriodLength += precipitationHours;
       stats.snowPrecipitationFormInvolved = (precipitationItem->precipitationForm() & SNOW_FORM);
       theLogger << "Precipitation period: " << as_string(precipitationItem->thePeriod) << " -> "
                 << as_string(precipitationSentence) << '\n';

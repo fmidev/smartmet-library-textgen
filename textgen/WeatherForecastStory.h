@@ -129,6 +129,12 @@ class PrecipitationForecastStoryItem : public WeatherForecastStoryItem
 
   int theFullDuration = 0;  // includes precipitation period beyond the forecast period
 
+  // hours with precipitation when successive sea periods have been merged over dry gaps,
+  // 0 if the item has not been merged
+  unsigned int theMergedPrecipitationHours = 0;
+  // the dry gaps between the merged periods
+  std::vector<WeatherPeriod> theDryGaps;
+
   friend class WeatherForecastStory;
   friend class CloudinessForecastStoryItem;
 };

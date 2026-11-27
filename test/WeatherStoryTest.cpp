@@ -20,6 +20,7 @@
 #include <calculator/UserWeatherSource.h>
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherPeriod.h>
+#include <newbase/NFmiFastQueryInfo.h>
 #include <newbase/NFmiQueryData.h>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
@@ -423,6 +424,69 @@ void weather_forecast_point()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test merging two snow showers of the same day in WeatherStory::forecast_at_sea()
+ *
+ * The data has snow showers of 3 mm/h at 08-11 and 19-23 on 15.8.2003 and is dry
+ * otherwise. The merged item tells both, with the statistics of the showers only.
+ */
+// ----------------------------------------------------------------------
+
+void weather_forecast_at_sea_merge()
+{
+  using namespace std;
+  using namespace TextGen;
+
+  auto showerdata = std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd", false);
+  {
+    NFmiFastQueryInfo q(showerdata.get());
+    for (q.ResetLocation(); q.NextLocation();)
+      for (q.ResetTime(); q.NextTime();)
+      {
+        const NFmiMetTime& t = q.ValidTime();
+        const int h = t.GetHour();
+        const bool shower = (t.GetDay() == 15 && ((h >= 8 && h < 11) || (h >= 19 && h < 23)));
+        q.Param(kFmiPrecipitation1h);
+        q.FloatValue(shower ? 3 : 0);
+        q.Param(kFmiPrecipitationForm);
+        q.FloatValue(shower ? 3 : kFloatMissing);  // snow
+        q.Param(kFmiPrecipitationType);
+        q.FloatValue(shower ? 2 : kFloatMissing);  // showers
+      }
+  }
+
+  AnalysisSources sources;
+  std::shared_ptr<UserWeatherSource> weathersource(new UserWeatherSource());
+  weathersource->insert("data", showerdata);
+  sources.setWeatherSource(weathersource);
+  sources.setMaskSource(std::make_shared<RegularMaskSource>());
+
+  const WeatherArea coast("data/rannikko.svg:10", "coast");
+  const WeatherArea area("maps/uusimaa.svg:10", "uusimaa");
+  sources.setLandMaskSource(std::make_shared<LandMaskSource>(area));
+  sources.setCoastMaskSource(std::make_shared<CoastMaskSource>(coast));
+  sources.setInlandMaskSource(std::make_shared<InlandMaskSource>(coast));
+
+  Settings::set("textgen::default_forecast", "data");
+  Settings::set("sea::day::starthour", "6");
+  Settings::set("sea::day::endhour", "18");
+  Settings::set("sea::night::starthour", "18");
+  Settings::set("sea::night::endhour", "6");
+
+  const TextGenPosixTime time1(2003, 8, 15, 6, 0);
+  const TextGenPosixTime time2(2003, 8, 16, 6, 0);
+  const WeatherPeriod period(time1, time2);
+
+  WeatherStory story(time1, sources, area, period, "sea");
+  require(story,
+          "fi",
+          "weather_forecast_at_sea",
+          "Päivällä ja illalla sakeita lumikuuroja, ukkosta, enimmäkseen hyvä näkyvyys.");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Test WeatherStory::overview() for a point
  *
  * It rains at a point or it does not: there is no rain "in some places". The share of
@@ -518,6 +582,7 @@ class tests : public tframe::tests
     TEST(thunderprobability_simplified);
     TEST(weather_forecast_split);
     TEST(weather_forecast_point);
+    TEST(weather_forecast_at_sea_merge);
     TEST(weather_overview_point);
     TEST(period_phrase_night);
   }

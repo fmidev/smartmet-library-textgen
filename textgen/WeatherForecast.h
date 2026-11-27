@@ -637,6 +637,18 @@ part_of_the_day_id get_adjusted_part_of_the_day_id(const WeatherPeriod& theWeath
 part_of_the_day_id get_part_of_the_day_id(const TextGenPosixTime& theTimestamp,
                                           bool ignoreKeskiyo = false);
 bool is_inside(const WeatherPeriod& theWeatherPeriod1, const WeatherPeriod& theWeatherPeriod2);
+
+// The dry gaps of merged precipitation periods: times strictly inside them are left out of
+// the precipitation and thunder statistics while a DryGapsGuard is alive (per thread)
+std::vector<WeatherPeriod>& dry_gaps();
+bool in_dry_gap(const TextGenPosixTime& theTime);
+struct DryGapsGuard
+{
+  explicit DryGapsGuard(const std::vector<WeatherPeriod>& theGaps) { dry_gaps() = theGaps; }
+  ~DryGapsGuard() { dry_gaps().clear(); }
+  DryGapsGuard(const DryGapsGuard&) = delete;
+  DryGapsGuard& operator=(const DryGapsGuard&) = delete;
+};
 bool is_inside(const WeatherPeriod& theWeatherPeriod, part_of_the_day_id thePartOfTheDayId);
 bool is_inside(const TextGenPosixTime& theTimeStamp, part_of_the_day_id thePartOfTheDayId);
 bool is_inside(const TextGenPosixTime& theTimeStamp, const WeatherPeriod& theWeatherPeriod);

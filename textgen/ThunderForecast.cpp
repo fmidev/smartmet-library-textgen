@@ -90,7 +90,8 @@ float ThunderForecast::getMaxValue(const WeatherPeriod& theWeatherPeriod,
       if (i->thePeriod.localStartTime() >= theWeatherPeriod.localStartTime() &&
           i->thePeriod.localStartTime() <= theWeatherPeriod.localEndTime() &&
           i->thePeriod.localEndTime() >= theWeatherPeriod.localStartTime() &&
-          i->thePeriod.localEndTime() <= theWeatherPeriod.localEndTime())
+          i->thePeriod.localEndTime() <= theWeatherPeriod.localEndTime() &&
+          !in_dry_gap(i->thePeriod.localStartTime()))
       {
         maxValue = std::max(i->theResult.value(), maxValue);
       }

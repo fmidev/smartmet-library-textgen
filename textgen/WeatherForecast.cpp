@@ -713,6 +713,20 @@ part_of_the_day_id get_most_relevant_part_of_the_day_id_narrow(const WeatherPeri
   }
 }
 
+std::vector<WeatherPeriod>& dry_gaps()
+{
+  static thread_local std::vector<WeatherPeriod> gaps;
+  return gaps;
+}
+
+bool in_dry_gap(const TextGenPosixTime& theTime)
+{
+  for (const auto& gap : dry_gaps())
+    if (theTime > gap.localStartTime() && theTime < gap.localEndTime())
+      return true;
+  return false;
+}
+
 bool is_inside(const WeatherPeriod& theWeatherPeriod1, const WeatherPeriod& theWeatherPeriod2)
 {
   return (is_inside(theWeatherPeriod1.localStartTime(), theWeatherPeriod2) &&
