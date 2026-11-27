@@ -2834,6 +2834,9 @@ void suppressRedundantDirections(std::vector<WindDirectionInfo*>& directionChang
     unsigned int step = 3;
     for (unsigned int i = 0; i < directionChanges.size(); i += step)
     {
+      // '<= 3' is intentional: the last group of three directions (e.g. a story with just
+      // three) is kept as is, since in a single large turn the middle direction is
+      // informative.
       if (directionChanges.size() - i <= 3)
         break;
 
