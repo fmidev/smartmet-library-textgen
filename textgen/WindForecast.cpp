@@ -1646,6 +1646,33 @@ void WindForecast::constructWindSentence(const WindEventPeriodDataItem* windSpee
       return;
     }
 
+    if (windSpeedEventId == TUULI_TYYNTYY)
+    {
+      if (firstSentence)
+      {
+        // nothing has been told about the wind yet: tell it as weakening wind
+        windWeakens = true;
+      }
+      else if (get_period_length(windSpeedEventPeriod) < 3)
+      {
+        // a short calming is not reported
+        return;
+      }
+      else
+      {
+        // "[illalla] tuuli tyyntyy"
+        theParameters.theLog << "Processing TUULI_TYYNTYY event at "
+                             << as_string(windSpeedEventPeriod) << '\n';
+        sentence_info sentenceInfo;
+        sentenceInfo.period = windSpeedEventPeriod;
+        sentenceInfo.changeType = "tuuli tyyntyy";
+        sentenceInfo.sentenceParameterTypes.push_back(SentenceParameterType::TIME_PERIOD);
+        sentenceInfo.sentenceParameterTypes.push_back(SentenceParameterType::CHANGE_TYPE);
+        sentenceInfoVector.push_back(sentenceInfo);
+        return;
+      }
+    }
+
     if (!windStrenghtens && !windWeakens)
       return;
 

@@ -20,6 +20,8 @@
 #include <calculator/WeatherArea.h>
 #include <calculator/WeatherHistory.h>
 #include <calculator/WeatherPeriod.h>
+#include <newbase/NFmiFastQueryInfo.h>
+#include <newbase/NFmiMetTime.h>
 #include <newbase/NFmiQueryData.h>
 #include <newbase/NFmiSettings.h>
 #include <regression/tframe.h>
@@ -198,6 +200,53 @@ void peak_after_late_evening()
 }
 
 // ----------------------------------------------------------------------
+// A wind calming down later in the forecast gets its own sentence. The data
+// is made calm (0.2 m/s) from 15.8.2003 00 UTC on.
+// ----------------------------------------------------------------------
+
+void wind_calms_down()
+{
+  Settings::set(VAR + "::turn_phrases", "plain");
+
+  auto calmdata = std::make_shared<NFmiQueryData>("data/skandinavia_pinta.sqd", false);
+  {
+    NFmiFastQueryInfo q(calmdata.get());
+    if (!q.Param(kFmiWindSpeedMS))
+      TEST_FAILED("No wind speed in the test data");
+    const NFmiMetTime calmtime(2003, 8, 15, 0);
+    for (q.ResetLocation(); q.NextLocation();)
+      for (q.ResetTime(); q.NextTime();)
+        if (q.ValidTime().DifferenceInHours(calmtime) >= 0 && q.FloatValue() != kFloatMissing)
+          q.FloatValue(0.2f);
+  }
+
+  TextGen::AnalysisSources calmsources;
+  std::shared_ptr<TextGen::UserWeatherSource> weathersource(new TextGen::UserWeatherSource());
+  weathersource->insert("data", calmdata);
+  calmsources.setWeatherSource(weathersource);
+  calmsources.setMaskSource(std::make_shared<TextGen::RegularMaskSource>());
+
+  const TextGen::WeatherArea point("25,60.3");
+  const TextGenPosixTime start(2003, 8, 14, 6, 0);
+  const TextGen::WeatherPeriod period(start, hours_later(start, 30));
+  TextGen::WindStory story(start, calmsources, point, period, VAR);
+  string result;
+  REQUIRE(story,
+          "fi",
+          "Kaakkoistuulta 4-6 m/s. Iltapäivästä alkaen tuuli tyyntyy. Aamuyöstä alkaen "
+          "kaakkoistuulta.");
+  REQUIRE(story,
+          "sv",
+          "Sydostlig vind 4-6 m/s. Från och med eftermiddagen avtar vinden helt. Från och med "
+          "efternatten sydostlig vind.");
+  REQUIRE(story,
+          "en",
+          "South-easterly wind 4-6 m/s. From the afternoon the wind becomes calm. South-easterly "
+          "wind from the early morning.");
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
 /*!
  * \brief The actual test driver
  */
@@ -216,6 +265,7 @@ class tests : public tframe::tests
     TEST(no_part_of_the_day);
     TEST(initial_range_close_to_next);
     TEST(peak_after_late_evening);
+    TEST(wind_calms_down);
   }
 
 };  // class tests
