@@ -3749,8 +3749,8 @@ void handle_dot_delimiter(t36hparams& p,
       return;
 
     if ((processingOrder == DAY1_DAY2_NIGHT || processingOrder == DAY1_DAY2) && i > 0 &&
-        periodAreas[i - 1] == DAY1_FULL &&
-        periodAreas[i + 1] == DAY2_FULL && !p.morningAndAfternoonSeparated(DAY1_PERIOD) &&
+        periodAreas[i - 1] == DAY1_FULL && periodAreas[i + 1] == DAY2_FULL &&
+        !p.morningAndAfternoonSeparated(DAY1_PERIOD) &&
         !p.morningAndAfternoonSeparated(DAY2_PERIOD))
     {
       p.theAddCommaDelimiterFlag = true;

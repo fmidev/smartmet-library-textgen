@@ -1085,9 +1085,10 @@ const fog_type_period_vector& FogForecast::seaFogTypePeriods(const WeatherPeriod
       float sum = 0;
       for (const auto& fogPeriod : theFogPeriods)
       {
-        TextGenPosixTime startTime = std::max(fogPeriod.first.localStartTime(),
-                                              thePeriod.localStartTime());
-        TextGenPosixTime endTime = std::min(fogPeriod.first.localEndTime(), thePeriod.localEndTime());
+        TextGenPosixTime startTime =
+            std::max(fogPeriod.first.localStartTime(), thePeriod.localStartTime());
+        TextGenPosixTime endTime =
+            std::min(fogPeriod.first.localEndTime(), thePeriod.localEndTime());
         if (endTime < startTime)
           continue;
         sum += (fogPeriod.second.theModerateFogExtent + fogPeriod.second.theDenseFogExtent) *

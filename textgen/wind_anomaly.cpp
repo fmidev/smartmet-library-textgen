@@ -493,8 +493,9 @@ WeatherPeriod build_wind_period(const WeatherPeriod& theCompletePeriod,
   try
   {
     // The morning ends at noon at the latest, the afternoon starts at noon at the earliest
-    int noonHour = (theMorningPeriod ? std::min<int>(theCompletePeriod.localEndTime().GetHour(), 12)
-                                     : std::max<int>(theCompletePeriod.localStartTime().GetHour(), 12));
+    int noonHour =
+        (theMorningPeriod ? std::min<int>(theCompletePeriod.localEndTime().GetHour(), 12)
+                          : std::max<int>(theCompletePeriod.localStartTime().GetHour(), 12));
 
     TextGenPosixTime noonTime(theCompletePeriod.localStartTime().GetYear(),
                               theCompletePeriod.localStartTime().GetMonth(),

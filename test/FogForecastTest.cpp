@@ -161,8 +161,8 @@ TextGen::fog_type_id fog_type(const string& theAreaName,
       TextGenPosixTime t(starttime);
       t.ChangeByHours(i + 1);
       const WeatherPeriod hour(t, t);
-      moderate->push_back(
-          std::make_shared<WeatherResultDataItem>(hour, WeatherResult(i == 0 || !foggy ? 0 : 100, 0), AAMU));
+      moderate->push_back(std::make_shared<WeatherResultDataItem>(
+          hour, WeatherResult(i == 0 || !foggy ? 0 : 100, 0), AAMU));
       dense->push_back(std::make_shared<WeatherResultDataItem>(hour, WeatherResult(0, 0), AAMU));
     }
 
