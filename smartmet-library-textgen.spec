@@ -26,12 +26,12 @@ BuildRequires: mariadb-devel
 BuildRequires: mysql++-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-library-calculator-devel >= 26.10.16
-BuildRequires: smartmet-library-macgyver-devel >= 26.10.23
+BuildRequires: smartmet-library-macgyver-devel >= 26.11.26
 BuildRequires: smartmet-library-newbase-devel >= 26.10.16
 BuildRequires: smartmet-library-gis-devel >= 26.10.16
 Requires: gdal312-libs
 Requires: smartmet-library-calculator >= 26.10.16
-Requires: smartmet-library-macgyver >= 26.10.23
+Requires: smartmet-library-macgyver >= 26.11.26
 Requires: smartmet-library-newbase >= 26.10.17
 %if 0%{?rhel} && 0%{rhel} == 8
 Requires: libpqxx >= 1:7.7.0, libpqxx < 1:7.8.0
@@ -62,7 +62,7 @@ Obsoletes: libsmartmet-textgen-debuginfo < 17.1.4
 #TestRequires: gcc-c++
 #TestRequires: mysql++-devel
 #TestRequires: smartmet-library-calculator-devel >= 26.10.16
-#TestRequires: smartmet-library-macgyver-devel >= 26.10.23
+#TestRequires: smartmet-library-macgyver-devel >= 26.11.26
 #TestRequires: smartmet-library-newbase-devel >= 26.10.16
 #TestRequires: smartmet-library-gis-devel >= 26.10.16
 #TestRequires: smartmet-library-regression
