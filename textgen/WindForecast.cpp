@@ -1185,8 +1185,10 @@ bool wind_speed_differ_enough(const interval_info& firstInterval,
       secondEndValue = secondInterval.upperLimit;
     }
 
-    auto lowerLimitDifference = (firstStartValue - secondStartValue);
-    auto upperLimitDifference = (firstEndValue - secondEndValue);
+    int lowerLimitDifference =
+        std::abs(static_cast<int>(firstStartValue) - static_cast<int>(secondStartValue));
+    int upperLimitDifference =
+        std::abs(static_cast<int>(firstEndValue) - static_cast<int>(secondEndValue));
 
     if (firstTopValue == 0 && secondTopValue == 0)
       return (lowerLimitDifference + upperLimitDifference > 3);

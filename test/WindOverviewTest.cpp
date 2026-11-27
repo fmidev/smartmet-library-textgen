@@ -57,6 +57,7 @@ string require(const TextGen::Story& theStory, const string& theLanguage, const 
 // WindStory keeps references to these, so they must outlive the story objects
 TextGen::AnalysisSources sources;
 TextGen::WeatherArea uusimaa("maps/uusimaa.svg:10", "uusimaa");
+TextGen::WeatherArea ahvenanmaa("maps/ahvenanmaa.svg:10", "ahvenanmaa");
 
 TextGenPosixTime hours_later(TextGenPosixTime theTime, int theHours)
 {
@@ -161,6 +162,25 @@ void no_part_of_the_day()
 }
 
 // ----------------------------------------------------------------------
+// An initial speed range close to the next one is not reported separately
+// ----------------------------------------------------------------------
+
+void initial_range_close_to_next()
+{
+  Settings::set(VAR + "::turn_phrases", "plain");
+  const TextGenPosixTime start(2003, 8, 14, 7, 0);
+  const TextGen::WeatherPeriod period(start, hours_later(start, 30));
+  ahvenanmaa.history() = TextGen::WeatherHistory();
+  TextGen::WindStory story(start, sources, ahvenanmaa, period, VAR);
+  string result;
+  REQUIRE(story,
+          "fi",
+          "Voimistuvaa lounaistuulta, illasta alkaen 7-10 m/s. Perjantaina aamuyöllä itätuulta, "
+          "aamupäivällä idän ja koillisen välistä tuulta.");
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
 /*!
  * \brief The actual test driver
  */
@@ -177,6 +197,7 @@ class tests : public tframe::tests
     TEST(veering_and_backing);
     TEST(turn_from_variable_wind);
     TEST(no_part_of_the_day);
+    TEST(initial_range_close_to_next);
   }
 
 };  // class tests
