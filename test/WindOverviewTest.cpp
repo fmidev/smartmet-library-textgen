@@ -181,6 +181,23 @@ void initial_range_close_to_next()
 }
 
 // ----------------------------------------------------------------------
+// The late evening (iltayö) sorts before the night, so a peak in the evening after a
+// late evening time phrase is given its own time phrase
+// ----------------------------------------------------------------------
+
+void peak_after_late_evening()
+{
+  Settings::set(VAR + "::turn_phrases", "plain");
+  Forecast forecast(14, 3);
+  string result;
+  REQUIRE(forecast.story,
+          "fi",
+          "Voimistuvaa kaakkoistuulta, aluksi 2-6 m/s, ylimmillään 8 m/s, aamupäivästä alkaen "
+          "etelätuulta, iltayöstä alkaen kaakkoistuulta 4-9 m/s, illalla ylimmillään 12 m/s.");
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
 /*!
  * \brief The actual test driver
  */
@@ -198,6 +215,7 @@ class tests : public tframe::tests
     TEST(turn_from_variable_wind);
     TEST(no_part_of_the_day);
     TEST(initial_range_close_to_next);
+    TEST(peak_after_late_evening);
   }
 
 };  // class tests

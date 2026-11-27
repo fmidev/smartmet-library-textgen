@@ -4132,7 +4132,9 @@ bool is_later(part_of_the_day_id id1, part_of_the_day_id id2)
   {
     // Assign a day-order priority to each part-of-day id.
     // Returns true if id1 occurs strictly later in the day than id2.
+    // ILTAYO (21-24) belongs to the night that starts the sequence, before YO.
     static const std::map<part_of_the_day_id, int> priority = {
+        {ILTAYO, -1},
         {YO, 0},
         {KESKIYO, 0},
         {AAMUYO, 1},
