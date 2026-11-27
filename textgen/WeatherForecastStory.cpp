@@ -1320,6 +1320,14 @@ WeatherPeriod get_part_of_day_period(const TextGenPosixTime& t, const std::strin
       endtime.ChangeByDays(1);
     }
 
+    // A time before the night ends belongs to the night which started the previous evening
+    if (t.GetHour() < 6 && (part_of_day == YOLLA_WORD || part_of_day == YOLLA_JA_AAMULLA_PHRASE ||
+                            part_of_day == ILLALLA_JA_YOLLA_PHRASE))
+    {
+      starttime.ChangeByDays(-1);
+      endtime.ChangeByDays(-1);
+    }
+
     return {starttime, endtime};
   }
   catch (...)

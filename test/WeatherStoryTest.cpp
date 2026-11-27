@@ -9,6 +9,7 @@
 #include "PlainTextFormatter.h"
 #include "SouthernMaskSource.h"
 #include "Story.h"
+#include "WeatherForecastStory.h"
 #include "WeatherStory.h"
 #include "WesternMaskSource.h"
 #include <boost/locale.hpp>
@@ -461,6 +462,46 @@ void weather_overview_point()
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Test the night phrases of PeriodPhraseGenerator for periods starting after midnight
+ */
+// ----------------------------------------------------------------------
+
+void period_phrase_night()
+{
+  using namespace TextGen;
+
+  Settings::set("textgen::podictionaries", "../po");
+  dict->init("fi");
+  formatter.dictionary(dict);
+
+  const string var = "periodphrase";
+
+  auto phrase = [&](int startday, int starthour, int endday, int endhour)
+  {
+    PeriodPhraseGenerator generator(var);
+    const WeatherPeriod period(TextGenPosixTime(2003, 8, startday, starthour, 0),
+                               TextGenPosixTime(2003, 8, endday, endhour, 0));
+    return generator.getPeriodPhrase(period).realize(formatter);
+  };
+
+  string result = phrase(14, 23, 15, 7);
+  if (result != "Yöllä ja aamulla.")
+    TEST_FAILED("23-07 gave '" + result + "' instead of 'Yöllä ja aamulla.'");
+
+  // The night started the previous evening
+  result = phrase(15, 0, 15, 7);
+  if (result != "Yöllä ja aamulla.")
+    TEST_FAILED("00-07 gave '" + result + "' instead of 'Yöllä ja aamulla.'");
+
+  result = phrase(15, 1, 15, 10);
+  if (result != "Yöllä ja aamulla.")
+    TEST_FAILED("01-10 gave '" + result + "' instead of 'Yöllä ja aamulla.'");
+
+  TEST_PASSED();
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief The actual test driver
  */
 // ----------------------------------------------------------------------
@@ -478,6 +519,7 @@ class tests : public tframe::tests
     TEST(weather_forecast_split);
     TEST(weather_forecast_point);
     TEST(weather_overview_point);
+    TEST(period_phrase_night);
   }
 
 };  // class tests
