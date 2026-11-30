@@ -5,6 +5,7 @@
 
 #include <boost/algorithm/string/replace.hpp>
 #include <macgyver/Exception.h>
+#include <cpl_error.h>
 #include <ogrsf_frmts.h>
 #include <sstream>
 #include <stdexcept>
@@ -237,13 +238,15 @@ bool PostGISDataSource::readData(const std::string& host,
 #else
     auto* pDriver = GetGDALDriverManager()->GetDriverByName("PostgreSQL");
     GDALOpenInfo info(connection_ss.str().c_str(), GA_ReadOnly);
+    CPLErrorReset();
     std::unique_ptr<GDALDataset> pDS{pDriver->pfnOpen(&info)};
 #endif
 
     if (!pDS)
     {
-      throw std::runtime_error("Error: OGRSFDriverRegistrar::Open(" + connection_ss.str() +
-                               ") failed!");
+      // The connection string is not printed, it contains the password
+      throw std::runtime_error("Error: failed to open PostGIS database '" + dbname + "' at '" +
+                               host + "': " + CPLGetLastErrorMsg());
     }
 
     std::string sqlstmt("SET CLIENT_ENCODING TO '" + client_encoding + "'");
@@ -258,7 +261,7 @@ bool PostGISDataSource::readData(const std::string& host,
     if (pLayer == nullptr)
     {
       throw std::runtime_error("Error: OGRDataSource::GetLayerByName(" + schema_table_ss.str() +
-                               ") failed!");
+                               ") failed: " + CPLGetLastErrorMsg());
     }
 
     // get spatial reference
@@ -312,7 +315,7 @@ bool PostGISDataSource::readData(const std::string& host,
         {
           // transform the coordinates to wgs84
           if (OGRERR_NONE != pGeometry->transform(pCoordinateTransform))
-            log_message = "pGeometry->transform() failed";
+            log_message = std::string("pGeometry->transform() failed: ") + CPLGetLastErrorMsg();
         }
 
         // wkbFlatten-macro uses old-style cast
