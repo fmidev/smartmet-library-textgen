@@ -4,7 +4,7 @@
 %define DEVELNAME %{SPECNAME}-devel
 Summary: textgen library
 Name: %{SPECNAME}
-Version: 26.11.30
+Version: 26.12.2
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Libraries
@@ -26,13 +26,13 @@ BuildRequires: mariadb-devel
 BuildRequires: mysql++-devel
 BuildRequires: rpm-build
 BuildRequires: smartmet-library-calculator-devel >= 26.10.16
-BuildRequires: smartmet-library-macgyver-devel >= 26.11.26
-BuildRequires: smartmet-library-newbase-devel >= 26.10.16
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
+BuildRequires: smartmet-library-newbase-devel >= 26.12.2
 BuildRequires: smartmet-library-gis-devel >= 26.10.16
 Requires: gdal312-libs
 Requires: smartmet-library-calculator >= 26.10.16
-Requires: smartmet-library-macgyver >= 26.11.26
-Requires: smartmet-library-newbase >= 26.10.17
+Requires: smartmet-library-macgyver >= 26.12.2
+Requires: smartmet-library-newbase >= 26.12.2
 %if 0%{?rhel} && 0%{rhel} == 8
 Requires: libpqxx >= 1:7.7.0, libpqxx < 1:7.8.0
 BuildRequires: libpqxx-devel >= 1:7.7.0, libpqxx-devel < 1:7.8.0
@@ -62,8 +62,8 @@ Obsoletes: libsmartmet-textgen-debuginfo < 17.1.4
 #TestRequires: gcc-c++
 #TestRequires: mysql++-devel
 #TestRequires: smartmet-library-calculator-devel >= 26.10.16
-#TestRequires: smartmet-library-macgyver-devel >= 26.11.26
-#TestRequires: smartmet-library-newbase-devel >= 26.10.16
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
+#TestRequires: smartmet-library-newbase-devel >= 26.12.2
 #TestRequires: smartmet-library-gis-devel >= 26.10.16
 #TestRequires: smartmet-library-regression
 #TestRequires: smartmet-timezones
@@ -100,7 +100,7 @@ Provides: %{DEVELNAME}
 Requires: %{SPECNAME}
 Requires: %{SPECNAME} = %{version}-%{release}
 Requires: smartmet-library-calculator-devel
-Requires: smartmet-library-newbase-devel
+Requires: smartmet-library-newbase-devel >= 26.12.2
 Obsoletes: libsmartmet-textgen-devel < 17.1.4
 
 %description -n %{DEVELNAME}
@@ -111,6 +111,20 @@ FMI textgen development files
 %{_includedir}/smartmet/%{DIRNAME}
 
 %changelog
+* Wed Dec 02 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
+- Fixed crashes and exceptions: wind_overview with specify_part_of_the_day false, a
+  dangling reference in wind_anomaly, three stories for a period without a full day,
+  CloudinessForecast with less than three hours of data, format_time with an empty result,
+  and dictionaries left without a language by a failed init
+- Fixed forecast texts: merging short nightly gaps between rain periods, the climatology
+  period across the New Year and on the leap day, the upper limit of wind_speed_interval,
+  the afternoon temperature time, temperature_day reporting a missing value as 32700
+  degrees, the cloudiness sentence naming the coast and the inland twice, a period without
+  data called cloudy, and get_min_max losing the maximum
+- Fixed number formatting of values rounding to -0.0 and of ranges of two equal numbers
+- Fixed the bounding box of an index mask at negative coordinates, the time tags of the
+  extended debug formatter and SoneraTextFormatter repeating earlier documents
+
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-1.fmi
 - GDAL error messages are now included in the exceptions thrown when a GDAL call fails
 - A failed PostGIS connection is reported with the database and the host instead of the connection string
