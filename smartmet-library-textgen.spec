@@ -4,7 +4,7 @@
 %define DEVELNAME %{SPECNAME}-devel
 Summary: textgen library
 Name: %{SPECNAME}
-Version: 26.12.2
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Libraries
@@ -25,14 +25,14 @@ BuildRequires: make
 BuildRequires: mariadb-devel
 BuildRequires: mysql++-devel
 BuildRequires: rpm-build
-BuildRequires: smartmet-library-calculator-devel >= 26.10.16
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
-BuildRequires: smartmet-library-newbase-devel >= 26.12.2
-BuildRequires: smartmet-library-gis-devel >= 26.10.16
+BuildRequires: smartmet-library-calculator-devel >= 26.12.3
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-gis-devel >= 26.12.3
 Requires: gdal312-libs
-Requires: smartmet-library-calculator >= 26.10.16
-Requires: smartmet-library-macgyver >= 26.12.2
-Requires: smartmet-library-newbase >= 26.12.2
+Requires: smartmet-library-calculator >= 26.12.3
+Requires: smartmet-library-macgyver >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.3
 %if 0%{?rhel} && 0%{rhel} == 8
 Requires: libpqxx >= 1:7.7.0, libpqxx < 1:7.8.0
 BuildRequires: libpqxx-devel >= 1:7.7.0, libpqxx-devel < 1:7.8.0
@@ -61,10 +61,10 @@ Obsoletes: libsmartmet-textgen-debuginfo < 17.1.4
 #TestRequires: %{smartmet_boost}-devel
 #TestRequires: gcc-c++
 #TestRequires: mysql++-devel
-#TestRequires: smartmet-library-calculator-devel >= 26.10.16
-#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
-#TestRequires: smartmet-library-newbase-devel >= 26.12.2
-#TestRequires: smartmet-library-gis-devel >= 26.10.16
+#TestRequires: smartmet-library-calculator-devel >= 26.12.3
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.3
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3
+#TestRequires: smartmet-library-gis-devel >= 26.12.3
 #TestRequires: smartmet-library-regression
 #TestRequires: smartmet-timezones
 #TestRequires: php-cli
@@ -99,8 +99,8 @@ Summary: FMI textgen development files
 Provides: %{DEVELNAME}
 Requires: %{SPECNAME}
 Requires: %{SPECNAME} = %{version}-%{release}
-Requires: smartmet-library-calculator-devel
-Requires: smartmet-library-newbase-devel >= 26.12.2
+Requires: smartmet-library-calculator-devel >= 26.12.3
+Requires: smartmet-library-newbase-devel >= 26.12.3
 Obsoletes: libsmartmet-textgen-devel < 17.1.4
 
 %description -n %{DEVELNAME}
@@ -111,6 +111,9 @@ FMI textgen development files
 %{_includedir}/smartmet/%{DIRNAME}
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Wed Dec 02 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
 - Fixed crashes and exceptions: wind_overview with specify_part_of_the_day false, a
   dangling reference in wind_anomaly, three stories for a period without a full day,
