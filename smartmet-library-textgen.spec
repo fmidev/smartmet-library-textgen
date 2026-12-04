@@ -101,6 +101,9 @@ Requires: %{SPECNAME}
 Requires: %{SPECNAME} = %{version}-%{release}
 Requires: smartmet-library-calculator-devel >= 26.12.3-2
 Requires: smartmet-library-newbase-devel >= 26.12.3-4
+Requires: smartmet-library-macgyver-devel
+Requires: gdal312-devel
+Requires: %{smartmet_boost}-devel
 Obsoletes: libsmartmet-textgen-devel < 17.1.4
 
 %description -n %{DEVELNAME}
