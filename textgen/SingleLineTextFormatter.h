@@ -16,7 +16,6 @@ class SingleLineTextFormatter : public PlainTextFormatter
 {
  public:
   SingleLineTextFormatter() = default;
-  ~SingleLineTextFormatter() override = default;
   using PlainTextFormatter::visit;
   std::string visit(const Document& theDocument) const override;
 

@@ -33,7 +33,6 @@ class MorningAndEveningPeriodGenerator : public WeatherPeriodGenerator
 
   MorningAndEveningPeriodGenerator(WeatherPeriod theMainPeriod, const std::string& theVariable);
 
-  ~MorningAndEveningPeriodGenerator() override = default;
   bool undivided() const override;
   size_type size() const override;
   WeatherPeriod period() const override;

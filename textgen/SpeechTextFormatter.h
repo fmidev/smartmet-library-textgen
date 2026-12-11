@@ -19,7 +19,6 @@ class SpeechTextFormatter : public TextFormatter
 {
  public:
   SpeechTextFormatter() = default;
-  ~SpeechTextFormatter() override = default;
   void dictionary(const std::shared_ptr<Dictionary>& theDict) override;
 
   std::string format(const Glyph& theGlyph) const override;

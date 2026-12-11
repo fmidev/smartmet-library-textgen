@@ -4,7 +4,7 @@
 %define DEVELNAME %{SPECNAME}-devel
 Summary: textgen library
 Name: %{SPECNAME}
-Version: 26.12.4
+Version: 26.12.11
 Release: 1%{?dist}.fmi
 License: FMI
 Group: Development/Libraries
@@ -114,6 +114,9 @@ FMI textgen development files
 %{_includedir}/smartmet/%{DIRNAME}
 
 %changelog
+* Fri Dec 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.11-1.fmi
+- Removed redundant destructor declarations
+
 * Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-1.fmi
 - Replaced sprintf by snprintf and std::to_string in the temperature story log
 

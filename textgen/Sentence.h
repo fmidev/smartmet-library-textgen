@@ -17,7 +17,6 @@ class Glyph;
 class Sentence : public GlyphContainer
 {
  public:
-  ~Sentence() override = default;
 #ifdef NO_COMPILER_GENERATED
   Sentence();
   Sentence(const Sentence& theSentence);

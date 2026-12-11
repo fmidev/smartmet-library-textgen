@@ -16,7 +16,6 @@ class PlainLinesTextFormatter : public PlainTextFormatter
 {
  public:
   PlainLinesTextFormatter() = default;
-  ~PlainLinesTextFormatter() override = default;
   using PlainTextFormatter::visit;
   std::string visit(const Paragraph& theParagraph) const override;
 

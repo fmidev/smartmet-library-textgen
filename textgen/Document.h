@@ -17,7 +17,6 @@ class Glyph;
 class Document : public GlyphContainer
 {
  public:
-  ~Document() override = default;
 #ifdef NO_COMPILER_GENERATED
   Document();
   Document(const Document& theDocument);

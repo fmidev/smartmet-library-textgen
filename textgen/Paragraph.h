@@ -17,7 +17,6 @@ class Glyph;
 class Paragraph : public GlyphContainer
 {
  public:
-  ~Paragraph() override = default;
 #ifdef NO_COMPILER_GENERATED
   Paragraph();
   Paragraph(const Paragraph& theParagraph);

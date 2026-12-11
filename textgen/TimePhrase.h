@@ -18,7 +18,6 @@ class Glyph;
 class TimePhrase : public GlyphContainer
 {
  public:
-  ~TimePhrase() override = default;
   TimePhrase(const TextGenPosixTime& theTime) : itsForecastTime(theTime) {}
 #ifdef NO_COMPILER_GENERATED
   TimePhrase() = delete;

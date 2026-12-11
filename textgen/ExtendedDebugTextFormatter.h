@@ -17,7 +17,6 @@ class ExtendedDebugTextFormatter : public TextFormatter
 {
  public:
   ExtendedDebugTextFormatter() = default;
-  ~ExtendedDebugTextFormatter() override = default;
   void dictionary(const std::shared_ptr<Dictionary>& theDict) override {}
   std::string format(const Glyph& theGlyph) const override;
 

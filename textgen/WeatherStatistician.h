@@ -19,7 +19,6 @@ namespace TextGen
 class WeatherStatistician : public WeatherAnalyzer
 {
  public:
-  ~WeatherStatistician() override = default;
   using WeatherAnalyzer::analyze;
 
   WeatherResult analyze(const AnalysisSources& theSources,

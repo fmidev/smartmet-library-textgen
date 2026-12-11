@@ -31,7 +31,6 @@ class NightAndDayPeriodGenerator : public WeatherPeriodGenerator
 
   NightAndDayPeriodGenerator(WeatherPeriod theMainPeriod, const std::string& theVariable);
 
-  ~NightAndDayPeriodGenerator() override = default;
   bool undivided() const override;
   size_type size() const override;
   WeatherPeriod period() const override;

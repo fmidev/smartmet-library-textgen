@@ -19,7 +19,6 @@ class PlainTextFormatter : public TextFormatter
 {
  public:
   PlainTextFormatter() = default;
-  ~PlainTextFormatter() override = default;
   void dictionary(const std::shared_ptr<Dictionary>& theDict) override;
 
   std::string format(const Glyph& theGlyph) const override;

@@ -19,7 +19,6 @@ class Glyph;
 class Header : public GlyphContainer
 {
  public:
-  ~Header() override = default;
 #ifdef NO_COMPILER_GENERATED
   Header();
   Header(const Header& theHeader);

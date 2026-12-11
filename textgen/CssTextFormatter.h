@@ -19,7 +19,6 @@ class Dictionary;
 class CssTextFormatter : public TextFormatter
 {
  public:
-  ~CssTextFormatter() override = default;
   void dictionary(const std::shared_ptr<Dictionary>& theDict) override;
 
   std::string format(const Glyph& theGlyph) const override;
