@@ -6,7 +6,7 @@ Summary: textgen library
 Name: %{SPECNAME}
 Version: 26.12.11
 Release: 1%{?dist}.fmi
-License: FMI
+License: MIT
 Group: Development/Libraries
 URL: https://github.com/fmidev/smartmet-library-textgen
 Source0: %{name}.tar.gz
